@@ -4,7 +4,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const E = process.env;
 const PORT = Number(E.PORT || 3000);
-const GAS = E.GAS_URL || 'https://script.google.com/macros/s/AKfycbwpM3QZ_ujJXu3V6AIRjASjuIE3TMwjI6BRLt5YRuhd8sNeLQPa51CxvsPTTzUWECIY/exec';
+const GAS = E.GAS_URL || 'https://script.google.com/macros/s/AKfycbwvGsrWPeKex9oB8Wwi1B_rHSoT4vrt8-qFBsqmPgDXAqiufvJJyeK-qM2eZRcM8Qim/exec';
 const ADMINS = (E.ADMIN_USERS || 'admin').toLowerCase().split(',').map(s => s.trim());
 const WRITES = ['save','amend','setcounts','adduser','adddepot','addzone','setblocked','setopen','setzone','setdepots'];
 
