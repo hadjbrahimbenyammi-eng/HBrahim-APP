@@ -1,111 +1,1028 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inventaire multi-dépôts</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventaire — 3 comptages</title>
 <style>
-:root{color-scheme:light;--bg:#e9edf0;--card:#fff;--ink:#17263a;--mut:#5b6b7e;--line:#c5ced8;--tag:#ffd23f;--ok:#177245;--ko:#b3261e}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101923;--card:#1a2735;--ink:#e8eef4;--mut:#9aabbd;--line:#34465a;--ok:#5fd094;--ko:#ff8a80}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow","Segoe UI",sans-serif}
-main{max-width:860px;margin:auto;padding:16px}h1{font-size:1.5rem}
-input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px;max-width:100%}
-button{background:var(--ink);color:var(--card);cursor:pointer}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-article{background:var(--card);border-left:10px solid var(--line);padding:12px;margin:10px 0}
-article.ko{border-color:var(--ko)}article.ok{border-color:var(--ok)}
-.loc{background:var(--tag);color:#17263a;font-weight:700;padding:2px 8px}
-small{color:var(--mut)}textarea{width:100%}[hidden]{display:none!important}#msg{position:sticky;top:0;background:var(--tag);color:#17263a;padding:8px 16px}
+/* ============================================================
+   Application d'inventaire — styles (SPA monofichier)
+   ============================================================ */
+:root {
+  --bg: #f2f4f8; --card: #ffffff; --ink: #1e2a38; --muted: #6b7a90;
+  --accent: #2563eb; --accent-dark: #1d4ed8; --green: #16a34a;
+  --red: #dc2626; --orange: #ea580c; --border: #e3e8ef; --sidebar: #111c2d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.txt-green { color: var(--green); font-weight: 600; }
+.txt-red { color: var(--red); font-weight: 600; }
+
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 232px; flex-shrink: 0; background: var(--sidebar); color: #cbd5e1; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.brand { font-size: 1.12rem; font-weight: 700; color: #fff; padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+.sidebar nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+.sidebar nav a { color: #cbd5e1; text-decoration: none; padding: 9px 12px; border-radius: 8px; font-size: 0.92rem; white-space: nowrap; }
+.sidebar nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-sep { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .08em; color: #64748b; padding: 14px 12px 4px; white-space: nowrap; }
+.sidebar-user { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: 0.85rem; white-space: nowrap; }
+.sidebar-user a { color: #93c5fd; text-decoration: none; display: inline-block; margin-top: 6px; cursor: pointer; }
+.content { flex: 1; padding: 26px 30px; max-width: 1250px; min-width: 0; }
+h1 { font-size: 1.42rem; margin: 0 0 16px; }
+h2 { font-size: 1.05rem; margin: 6px 0 12px; }
+p { line-height: 1.5; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.card .num { font-size: 1.65rem; font-weight: 700; }
+.card .lbl { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.card.empty { color: var(--muted); text-align: center; padding: 26px; }
+
+.table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; margin-bottom: 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+thead th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: .04em; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+tr.row-ecart { background: #fef2f2 !important; }
+tr.row-ecart:hover { background: #fee2e2 !important; }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-orange { background: #ffedd5; color: #c2410c; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-grey { background: #e2e8f0; color: #475569; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+
+.btn { display: inline-block; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; }
+.btn:hover { background: #f1f5f9; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-danger { background: #fff; border-color: #fecaca; color: var(--red); }
+.btn-danger:hover { background: #fef2f2; }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+.btn-block { display: block; width: 100%; text-align: center; }
+
+.flash, .toast { padding: 11px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.92rem; }
+.toast { box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+.toast.success { background: #dcfce7; color: #166534; }
+.toast.error { background: #fee2e2; color: #991b1b; }
+.toast.warning { background: #ffedd5; color: #9a3412; }
+.toast.info { background: #dbeafe; color: #1e40af; }
+
+input, select { padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.92rem; font-family: inherit; background: #fff; color: var(--ink); }
+input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
+label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+.qty-form { display: flex; gap: 6px; align-items: center; }
+.qty-form input { width: 90px; padding: 6px 8px; }
+
+.bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.actions-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
+.info-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; font-size: 0.92rem; }
+.info-box ul { margin: 8px 0 0; padding-left: 20px; }
+.info-box li { margin-bottom: 4px; }
+
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.inv-card h2 { margin: 0; }
+.inv-card .page-head { margin-bottom: 4px; }
+
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.filters select { max-width: 280px; }
+.filters input[type="search"] { flex: 1; min-width: 220px; max-width: 420px; }
+
+.tabs > input { display: none; }
+.tab-btn { display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border: 1px solid var(--border); border-bottom: none; background: #eef1f6; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: 600; font-size: 0.9rem; margin-right: 6px; }
+.tab-panel { display: none; }
+#tab1:checked ~ .tab-panel:nth-of-type(1),
+#tab2:checked ~ .tab-panel:nth-of-type(2),
+#tab3:checked ~ .tab-panel:nth-of-type(3) { display: block; }
+#tab1:checked ~ label[for="tab1"],
+#tab2:checked ~ label[for="tab2"],
+#tab3:checked ~ label[for="tab3"] { background: #fff; box-shadow: 0 2px 0 #fff; }
+.pill { background: #e2e8f0; border-radius: 999px; padding: 1px 8px; font-size: 0.76rem; }
+.pill.red { background: #fee2e2; color: #b91c1c; }
+
+.count-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; flex-wrap: wrap; }
+.count-info { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.zone-chip { background: #e0e7ff; color: #3730a3; font-weight: 700; font-size: 0.78rem; border-radius: 8px; padding: 6px 10px; white-space: nowrap; }
+.ecart-vals { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.count-input { display: flex; gap: 8px; align-items: center; }
+.count-input input { width: 120px; text-align: center; font-size: 1.05rem; font-weight: 600; padding: 10px; }
+
+.zone-head { margin: 10px 0 6px; }
+.zone-list { display: flex; gap: 14px; flex-wrap: wrap; }
+.zone-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; cursor: pointer; }
+
+.login-body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #111c2d 0%, #1e3a8a 100%); }
+.login-card { background: #fff; border-radius: 16px; padding: 34px 32px; width: 100%; max-width: 410px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.login-card h1 { margin: 0 0 4px; }
+.login-card form { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.login-card input { margin-bottom: 8px; }
+.demo-box { margin-top: 18px; background: #f8fafc; border: 1px dashed var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.82rem; line-height: 1.7; }
+
+#toasts { position: fixed; right: 16px; bottom: 16px; z-index: 999; max-width: 420px; }
+#toasts .toast { margin-top: 8px; animation: fadein .2s; }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; overflow-x: auto; }
+  .brand { padding: 12px 14px; border-bottom: none; }
+  .sidebar nav { flex-direction: row; padding: 8px; overflow-x: auto; }
+  .sidebar nav a { padding: 8px 10px; }
+  .nav-sep { padding: 8px 8px 4px; }
+  .sidebar-user { border-top: none; padding: 8px 12px; margin-left: auto; }
+  .content { padding: 16px 14px; }
+  .count-row { flex-direction: column; align-items: stretch; }
+  .count-input { justify-content: space-between; }
+  .count-input input { flex: 1; }
+}
 </style>
 </head>
 <body>
-<div id="msg" role="status" hidden></div>
-<main>
-<h1>Inventaire multi-dépôts</h1>
-<form id="login" class="row"><input name="name" placeholder="Utilisateur" required autocomplete="username"><input name="password" type="password" placeholder="Mot de passe" required autocomplete="current-password"><button>Se connecter</button></form>
-<div id="app" hidden>
-<div class="row"><strong id="who"></strong><button id="out">Se déconnecter</button></div>
-<details id="admin"><summary>Administration</summary>
-<p>Importer les articles, un par ligne : dépôt;zone;code;désignation;stock</p>
-<textarea id="csv" rows="4" placeholder="Alger;A1;P001;Vis 6mm;100"></textarea>
-<div class="row"><button id="imp">Importer</button><button id="exp">Exporter en CSV</button><button id="wipe">Vider l’inventaire</button></div>
-<form id="user" class="row"><input name="name" placeholder="Nom" required><input name="password" type="password" placeholder="Mot de passe (8 min.)" required autocomplete="new-password"><select name="role"><option value="C1">Comptage 1</option><option value="C2">Comptage 2</option><option>admin</option></select><button>Enregistrer l’utilisateur</button></form>
-</details>
-<div class="row"><select id="depot"></select><select id="zone"></select><select id="statut"><option value="">Tous les statuts</option><option>à compter</option><option>en cours</option><option>C3 requis</option><option>validé</option></select><input id="q" type="search" placeholder="Code ou désignation"></div>
-<details><summary>Ajouter un article non listé</summary><form id="art" class="row"><input name="depot" placeholder="Dépôt" required><input name="zone" placeholder="Zone" required><input name="code" placeholder="Code" required><input name="nom" placeholder="Désignation"><button>Ajouter l’article</button></form></details>
-<div id="list"></div>
-</div>
-</main>
+<div id="app"></div>
+<div id="toasts"></div>
+
 <script>
-const $=s=>document.querySelector(s);
-let me=JSON.parse(sessionStorage.getItem('me')||'null'),lines=[];
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const say=t=>{$('#msg').textContent=t;$('#msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('#msg').hidden=true,4000)};
-async function api(path,data){
-  const r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(me&&{Authorization:'Bearer '+me.token})},body:data&&JSON.stringify(data)});
-  const j=path.endsWith('export')&&r.ok?await r.blob():await r.json();
-  if(!r.ok){if(r.status===401&&me)logout();say(j.error);throw new Error(j.error)}
-  return j;
+'use strict';
+/* ============================================================
+   Application d'inventaire — console web (SPA monofichier)
+   Appelle l'API JSON de server.mjs. Règles :
+   - compteur 1 → comptage 1 ; compteur 2 → comptage 2 ;
+   - tout le monde → comptage 3 (uniquement si C1 ≠ C2).
+   ============================================================ */
+
+const $app = document.getElementById('app');
+let USER = null;
+let SAVED_TAB = null; // conserve l'onglet actif sur la page de comptage
+
+/* ------------------------------------------------------------- utilitaires */
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
 }
-function logout(){sessionStorage.removeItem('me');me=null;show()}
-function show(){
-  $('#login').hidden=!!me;$('#app').hidden=!me;if(!me)return;
-  $('#who').textContent=me.name+' : '+(me.role==='admin'?'admin':'comptage '+me.role[1]+' et comptage 3');
-  $('#admin').hidden=me.role!=='admin';load();
+
+function fmtQty(q) {
+  if (q === null || q === undefined) return '';
+  const n = Number(q);
+  return Number.isFinite(n) ? String(n) : '';
 }
-async function load(){lines=await api('/api/lignes');fill('depot','Tous les dépôts');fill('zone','Toutes les zones');render()}
-function fill(k,all){
-  const s=$('#'+k),v=s.value,d=$('#depot').value;
-  const vals=[...new Set(lines.filter(l=>k==='depot'||!d||l.depot===d).map(l=>l[k]))].sort();
-  s.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
-  s.value=vals.includes(v)?v:'';
-}
-function field(l,t){
-  return `<form class="row" data-id="${esc(l.id)}" data-type="${t}"><label>Comptage ${t[1]}</label><input name="q" type="number" min="0" step="any" required value="${esc(l.mine[t])}"><button>Enregistrer le comptage ${t[1]}</button></form>`;
-}
-function card(l){
-  let h=`<span class="loc">${esc(l.depot)} / ${esc(l.zone)}</span> <b>${esc(l.code)}</b> ${esc(l.nom)}<br><small>${l.statut}</small>`;
-  if(me.role==='admin'){
-    const c=k=>l.counts[k]?`${l.counts[k].q} (${esc(l.counts[k].by)})`:'en attente';
-    h+=`<p>C1 : ${c('c1')}<br>C2 : ${c('c2')}<br>C3 : ${l.counts.c3?c('c3'):'aucun'}<br>Stock : ${l.stock??'non renseigné'}. Final : ${l.final??'en attente'}. Écart : ${l.ecart??'en attente'}</p><button data-reset="${esc(l.id)}">Réinitialiser les comptages</button>`;
-    if(l.statut==='C3 requis'){l.mine={};h+=field(l,'c3')}
-  }else{
-    const mien=me.role.toLowerCase(),both=l.fait.includes('c1')&&l.fait.includes('c2');
-    if(!both&&(!l.fait.includes(mien)||mien in l.mine))h+=field(l,mien);
-    if(l.statut==='C3 requis'||'c3' in l.mine)h+=field(l,'c3');
+
+async function api(path, { method = 'GET', body } = {}) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  let data = {};
+  try { data = await res.json(); } catch { /* réponse non JSON (ex. CSV) */ }
+  if (!res.ok) {
+    const err = new Error(data.error || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
   }
-  return `<article class="${l.statut==='validé'?'ok':l.statut==='C3 requis'?'ko':''}">${h}</article>`;
+  return data;
 }
-function render(){
-  const q=$('#q').value.toLowerCase();
-  const f=lines.filter(l=>['depot','zone','statut'].every(k=>!$('#'+k).value||l[k]===$('#'+k).value)&&(l.code+' '+l.nom).toLowerCase().includes(q));
-  $('#list').innerHTML=f.length?`<small>${f.length} article(s)${f.length>100?', 100 affichés : affinez la recherche':''}</small>`+f.slice(0,100).map(card).join(''):'<p>Aucun article. Importez une liste ou changez les filtres.</p>';
+
+function toast(msg, cat = 'success') {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + cat;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 6000);
 }
-const data=f=>Object.fromEntries(new FormData(f));
-document.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target;
-  if(f.id==='login'){me=null;me=await api('/api/login',data(f));sessionStorage.setItem('me',JSON.stringify(me));f.reset();return show()}
-  if(f.id==='user'){await api('/api/utilisateur',data(f));f.reset();return say('Utilisateur enregistré')}
-  if(f.id==='art')await api('/api/article',data(f));
-  else await api('/api/comptage',{id:f.dataset.id,type:f.dataset.type,q:data(f).q});
-  f.reset();say('Enregistré');load();
-});
-document.addEventListener('input',e=>{if(e.target.id==='depot')fill('zone','Toutes les zones');if(['depot','zone','statut','q'].includes(e.target.id))render()});
-let armed;
-const twice=b=>{if(armed===b){armed=null;return true}armed=b;say('Cliquez encore une fois pour confirmer');return false};
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.id==='out')logout();
-  if(b.id==='imp'){
-    const articles=$('#csv').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(x.includes('\t')?'\t':';')).filter(c=>!/^d[eé]p[oô]t$/i.test(c[0].trim())).map(([depot,zone,code,nom,stock])=>({depot,zone,code,nom,stock}));
-    await api('/api/import',{articles});$('#csv').value='';say(articles.length+' article(s) importé(s)');load();
+
+function toastFromResp(r) {
+  if (r && r.message) toast(r.message, r.cat || 'success');
+}
+
+const BADGES = {
+  attente_c1: 'badge-blue', attente_c2: 'badge-orange', ecart_c3: 'badge-red',
+  valide: 'badge-green', valide_c3: 'badge-green',
+};
+
+function ligneBadge(statut, label) {
+  return `<span class="badge ${BADGES[statut] || 'badge-grey'}">${esc(label || statut)}</span>`;
+}
+
+function invBadge(statut) {
+  return statut === 'ouvert'
+    ? '<span class="badge badge-blue">Ouvert</span>'
+    : '<span class="badge badge-grey">Clôturé</span>';
+}
+
+const ROLE_LABELS = { admin: 'Administrateur', compteur1: 'Compteur 1', compteur2: 'Compteur 2' };
+
+/* ----------------------------------------------------------------- gabarit */
+
+function layout(content) {
+  return `
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">📦 Inventaire</div>
+      <nav>
+        <a href="#/">📊 Tableau de bord</a>
+        <a href="#/comptage">✏️ Comptages</a>
+        ${USER.role === 'admin' ? `
+        <div class="nav-sep">Administration</div>
+        <a href="#/inventaires">🗂️ Inventaires</a>
+        <a href="#/depots">🏢 Dépôts</a>
+        <a href="#/zones">📍 Zones</a>
+        <a href="#/produits">🏷️ Produits</a>
+        <a href="#/stocks">📦 Stocks théoriques</a>
+        <a href="#/utilisateurs">👥 Utilisateurs</a>` : ''}
+      </nav>
+      <div class="sidebar-user">
+        <div><strong>${esc(USER.name)}</strong></div>
+        <div class="muted">${esc(ROLE_LABELS[USER.role] || USER.role)}</div>
+        <a id="logout-link">Déconnexion</a>
+      </div>
+    </aside>
+    <main class="content">${content}</main>
+  </div>`;
+}
+
+function render(html, bare = false) {
+  $app.innerHTML = bare ? html : layout(html);
+  if (USER && !bare) {
+    const lo = document.getElementById('logout-link');
+    if (lo) lo.addEventListener('click', async () => {
+      try { await api('/api/logout', { method: 'POST' }); } catch { /* ignore */ }
+      USER = null;
+      location.hash = '#/login';
+    });
   }
-  if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(await api('/api/export'));a.download='inventaire.csv';a.click()}
-  if(b.id==='wipe'&&twice('wipe')){await api('/api/vider',{});load()}
-  if(b.dataset.reset&&twice(b.dataset.reset)){await api('/api/reinitialiser',{id:b.dataset.reset});load()}
-});
-// Actualisation sans effacer une saisie en cours
-setInterval(()=>{if(me&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&![...document.querySelectorAll('#list input')].some(i=>i.value!==i.defaultValue))load()},20000);
-show();
+  // Confirmations avant actions destructrices.
+  $$('form[data-confirm]').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      if (!window.confirm(f.dataset.confirm)) e.preventDefault();
+    });
+  });
+  // Filtres zone/recherche (page comptage).
+  const fz = document.getElementById('filter-zone');
+  const fs = document.getElementById('filter-search');
+  if (fz || fs) {
+    const apply = () => {
+      const zone = fz ? fz.value : '';
+      const q = fs ? fs.value.toLowerCase() : '';
+      $$('[data-filter-row]').forEach((row) => {
+        const okZone = !zone || row.dataset.zone === zone;
+        const okText = !q || row.textContent.toLowerCase().includes(q);
+        row.style.display = okZone && okText ? '' : 'none';
+      });
+    };
+    if (fz) fz.addEventListener('change', apply);
+    if (fs) fs.addEventListener('input', apply);
+  }
+  // Restaure l'onglet actif (page comptage).
+  if (SAVED_TAB) {
+    const input = document.getElementById(SAVED_TAB);
+    if (input) input.checked = true;
+    SAVED_TAB = null;
+  }
+  window.scrollTo(0, 0);
+}
+
+function bindForm(id, handler) {
+  const f = document.getElementById(id);
+  if (f) f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const r = await handler(f);
+      toastFromResp(r);
+      return r;
+    } catch (err) {
+      toast(err.message, 'error');
+      return null;
+    }
+  });
+}
+
+/* --------------------------------------------------------------- connexion */
+
+function viewLogin() {
+  render(`
+  <div class="login-body">
+    <div class="login-card">
+      <h1>📦 Inventaire</h1>
+      <p class="muted">Multi-dépôts · multi-zones · comptage en 3 passes</p>
+      <form id="login-form">
+        <label for="username">Identifiant</label>
+        <input id="username" name="username" required autofocus autocomplete="username">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password">
+        <button class="btn btn-primary btn-block">Se connecter</button>
+      </form>
+      <div class="demo-box">
+        <strong>Comptes initiaux</strong><br>
+        Définis par les variables d'environnement du serveur :<br>
+        <span class="muted">ADMIN_USERNAME · COMPTAGE1_USERNAME · COMPTAGE2_USERNAME</span><br>
+        <span class="muted">(tout le monde peut saisir le comptage 3)</span>
+      </div>
+    </div>
+  </div>`, true);
+
+  bindForm('login-form', async (f) => {
+    const r = await api('/api/login', {
+      method: 'POST',
+      body: { username: f.username.value, password: f.password.value },
+    });
+    USER = r.user;
+    location.hash = '#/';
+    route();
+    return r;
+  });
+}
+
+/* ---------------------------------------------------------- tableau de bord */
+
+async function viewDashboard() {
+  const { inventaires } = await api('/api/inventaires');
+  const rows = inventaires.map((inv) => `
+  <tr>
+    <td><strong>${esc(inv.reference)}</strong></td>
+    <td>${esc(inv.depot_nom)}</td>
+    <td>${invBadge(inv.statut)}</td>
+    <td>${inv.stats.total}</td>
+    <td>${inv.stats.attente_c1}</td>
+    <td>${inv.stats.attente_c2}</td>
+    <td>${inv.stats.ecart_c3}</td>
+    <td>${inv.stats.valide}</td>
+    <td style="min-width:110px">
+      <div class="bar"><div class="bar-fill" style="width:${inv.stats.progress}%"></div></div>
+      <span class="muted small">${inv.stats.progress}%</span>
+    </td>
+    <td>${USER.role === 'admin'
+      ? `<a class="btn btn-sm" href="#/inventaire/${inv.id}">Détail</a>`
+      : `<a class="btn btn-sm btn-primary" href="#/comptage/${inv.id}">Compter</a>`}</td>
+  </tr>`).join('');
+  render(`
+  <h1>Tableau de bord</h1>
+  ${inventaires.length ? `
+  <div class="table-wrap"><table>
+  <thead><tr>
+    <th>Référence</th><th>Dépôt</th><th>Statut</th><th>Lignes</th>
+    <th>Attente C1</th><th>Attente C2</th><th>Écarts (C3)</th><th>Validées</th>
+    <th>Progression</th><th></th>
+  </tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>` : `<div class="card empty">Aucun inventaire pour le moment.${USER.role === 'admin' ? ' <a href="#/inventaires">Créer un inventaire</a>' : ''}</div>`}`);
+}
+
+/* ------------------------------------------------------------------ dépôts */
+
+async function viewDepots() {
+  const { depots } = await api('/api/depots');
+  const rows = depots.map((d) => `
+  <tr>
+    <td><strong>${esc(d.code)}</strong></td>
+    <td>${esc(d.nom)}</td>
+    <td>${d.nb_zones}</td>
+    <td><form method="post" action="/api/depots/${d.id}/supprimer" data-confirm="Supprimer ce dépôt ?">
+      <button class="btn btn-sm btn-danger" data-del="/api/depots/${d.id}/supprimer">Supprimer</button></form></td>
+  </tr>`).join('');
+  render(`
+  <h1>🏢 Dépôts</h1>
+  <div class="card form-card">
+    <h2>Nouveau dépôt</h2>
+    <form id="depot-form" class="inline-form">
+      <input name="code" placeholder="Code (ex. DEP-03)" required style="max-width:170px">
+      <input name="nom" placeholder="Nom du dépôt" required style="max-width:320px">
+      <button class="btn btn-primary">Ajouter</button>
+    </form>
+  </div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Code</th><th>Nom</th><th>Zones</th><th></th></tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  bindForm('depot-form', async (f) => {
+    const r = await api('/api/depots', { method: 'POST', body: { code: f.code.value, nom: f.nom.value } });
+    viewDepots();
+    return r;
+  });
+  bindDeleteButtons();
+}
+
+// Boutons de suppression : formulaires factices → POST API puis rechargement de la vue.
+function bindDeleteButtons() {
+  $$('button[data-del]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const form = btn.closest('form');
+      if (form && form.dataset.confirm && !window.confirm(form.dataset.confirm)) return;
+      try {
+        toastFromResp(await api(btn.dataset.del, { method: 'POST', body: {} }));
+        route();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+  });
+}
+
+/* ------------------------------------------------------------------- zones */
+
+async function viewZones(query = new URLSearchParams()) {
+  const depotFilter = query.get('depot') || '';
+  const [{ zones }, { depots }] = await Promise.all([
+    api('/api/zones' + (depotFilter ? `?depot=${depotFilter}` : '')),
+    api('/api/depots'),
+  ]);
+  const rows = zones.map((z) => `
+  <tr>
+    <td>${esc(z.depot_code)} — ${esc(z.depot_nom)}</td>
+    <td><strong>${esc(z.code)}</strong></td>
+    <td>${esc(z.nom)}</td>
+    <td>${z.nb_stocks}</td>
+    <td><form method="post" data-confirm="Supprimer cette zone ?">
+      <button class="btn btn-sm btn-danger" data-del="/api/zones/${z.id}/supprimer">Supprimer</button></form></td>
+  </tr>`).join('');
+  render(`
+  <h1>📍 Zones</h1>
+  <div class="card form-card">
+    <h2>Nouvelle zone</h2>
+    <form id="zone-form" class="inline-form">
+      <select name="depot_id" required>
+        <option value="" disabled selected>Dépôt…</option>
+        ${depots.map((d) => `<option value="${d.id}">${esc(d.code)} — ${esc(d.nom)}</option>`).join('')}
+      </select>
+      <input name="code" placeholder="Code (ex. A3)" required style="max-width:140px">
+      <input name="nom" placeholder="Nom de la zone" required style="max-width:300px">
+      <button class="btn btn-primary">Ajouter</button>
+    </form>
+    <form class="inline-form" style="margin-top:12px" onsubmit="return false">
+      <select id="zone-filter" onchange="location.hash='#/zones';_zoneFilter(this.value)">
+        <option value="">Tous les dépôts</option>
+        ${depots.map((d) => `<option value="${d.id}" ${String(depotFilter) === String(d.id) ? 'selected' : ''}>${esc(d.code)} — ${esc(d.nom)}</option>`).join('')}
+      </select>
+    </form>
+  </div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Dépôt</th><th>Code</th><th>Nom</th><th>Produits stockés</th><th></th></tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  bindForm('zone-form', async (f) => {
+    const r = await api('/api/zones', {
+      method: 'POST',
+      body: { depot_id: Number(f.depot_id.value), code: f.code.value, nom: f.nom.value },
+    });
+    viewZones(new URLSearchParams({ depot: f.depot_id.value }));
+    return r;
+  });
+  bindDeleteButtons();
+}
+
+window._zoneFilter = (v) => {
+  location.hash = '#/zones';
+  setTimeout(() => viewZones(new URLSearchParams(v ? { depot: v } : {})), 0);
+};
+
+/* ---------------------------------------------------------------- produits */
+
+async function viewProduits() {
+  const { produits } = await api('/api/produits');
+  const rows = produits.map((p) => `
+  <tr>
+    <td><strong>${esc(p.code)}</strong></td>
+    <td>${esc(p.designation)}</td>
+    <td>${esc(p.unite)}</td>
+    <td>${p.nb_stocks}</td>
+    <td><form method="post" data-confirm="Supprimer ce produit ?">
+      <button class="btn btn-sm btn-danger" data-del="/api/produits/${p.id}/supprimer">Supprimer</button></form></td>
+  </tr>`).join('');
+  render(`
+  <h1>🏷️ Produits</h1>
+  <div class="card form-card">
+    <h2>Nouveau produit</h2>
+    <form id="produit-form" class="inline-form">
+      <input name="code" placeholder="Référence (ex. PRD-007)" required style="max-width:190px">
+      <input name="designation" placeholder="Désignation" required style="max-width:340px">
+      <input name="unite" placeholder="Unité (U, KG…)" value="U" required style="max-width:110px">
+      <button class="btn btn-primary">Ajouter</button>
+    </form>
+  </div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Code</th><th>Désignation</th><th>Unité</th><th>Lignes de stock</th><th></th></tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  bindForm('produit-form', async (f) => {
+    const r = await api('/api/produits', {
+      method: 'POST',
+      body: { code: f.code.value, designation: f.designation.value, unite: f.unite.value },
+    });
+    viewProduits();
+    return r;
+  });
+  bindDeleteButtons();
+}
+
+/* ------------------------------------------------------------------ stocks */
+
+async function viewStocks() {
+  const [{ stocks }, { produits }, { zones }] = await Promise.all([
+    api('/api/stocks'), api('/api/produits'), api('/api/zones'),
+  ]);
+  let currentDepot = null;
+  const zoneOptions = [];
+  zones.forEach((z, i) => {
+    if (z.depot_code !== currentDepot) {
+      currentDepot = z.depot_code;
+      zoneOptions.push(`<optgroup label="${esc(z.depot_code)} — ${esc(z.depot_nom)}">`);
+    }
+    zoneOptions.push(`<option value="${z.id}">${esc(z.code)} — ${esc(z.nom)}</option>`);
+    if (i === zones.length - 1 || zones[i + 1].depot_code !== currentDepot) zoneOptions.push('</optgroup>');
+  });
+  const rows = stocks.map((s) => `
+  <tr>
+    <td>${esc(s.depot_code)}</td>
+    <td>${esc(s.zone_code)} — ${esc(s.zone_nom)}</td>
+    <td><strong>${esc(s.produit_code)}</strong> — ${esc(s.designation)} <span class="muted">(${esc(s.unite)})</span></td>
+    <td>
+      <form class="qty-form" data-qty="${s.id}">
+        <input name="quantite" type="number" min="0" step="any" value="${fmtQty(s.quantite)}" required>
+        <button class="btn btn-sm">💾</button>
+      </form>
+    </td>
+    <td><form method="post" data-confirm="Supprimer cette ligne de stock ?">
+      <button class="btn btn-sm btn-danger" data-del="/api/stocks/${s.id}/supprimer">Supprimer</button></form></td>
+  </tr>`).join('');
+  render(`
+  <h1>📦 Stocks théoriques</h1>
+  <div class="card form-card">
+    <h2>Ajouter ou définir un stock</h2>
+    <form id="stock-form" class="inline-form">
+      <select name="produit_id" required>
+        <option value="" disabled selected>Produit…</option>
+        ${produits.map((p) => `<option value="${p.id}">${esc(p.code)} — ${esc(p.designation)}</option>`).join('')}
+      </select>
+      <select name="zone_id" required>
+        <option value="" disabled selected>Zone…</option>
+        ${zoneOptions.join('')}
+      </select>
+      <input name="quantite" type="number" min="0" step="any" placeholder="Quantité" required style="max-width:120px">
+      <button class="btn btn-primary">Enregistrer</button>
+    </form>
+    <p class="muted small">Le stock théorique est la quantité de référence : l'écart final de l'inventaire
+    (quantité retenue − théorique) est calculé à partir de ces valeurs. Si le couple produit/zone existe déjà, la quantité est mise à jour.</p>
+  </div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Dépôt</th><th>Zone</th><th>Produit</th><th>Stock théorique</th><th></th></tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  bindForm('stock-form', async (f) => {
+    const r = await api('/api/stocks', {
+      method: 'POST',
+      body: {
+        produit_id: Number(f.produit_id.value),
+        zone_id: Number(f.zone_id.value),
+        quantite: f.quantite.value,
+      },
+    });
+    viewStocks();
+    return r;
+  });
+  $$('form[data-qty]').forEach((f) => {
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        toastFromResp(await api(`/api/stocks/${f.dataset.qty}/modifier`, {
+          method: 'POST', body: { quantite: f.quantite.value },
+        }));
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+  bindDeleteButtons();
+}
+
+/* ------------------------------------------------------------ utilisateurs */
+
+async function viewUtilisateurs() {
+  const { users } = await api('/api/utilisateurs');
+  const roleOptions = Object.entries(ROLE_LABELS)
+    .map(([val, lbl]) => `<option value="${val}">${esc(lbl)}</option>`).join('');
+  const rows = users.map((u) => {
+    const roleBadge = u.role === 'admin' ? 'badge-purple' : (u.role === 'compteur1' ? 'badge-blue' : 'badge-orange');
+    return `
+  <tr>
+    <td><strong>${esc(u.username)}</strong></td>
+    <td>${esc(u.name)}</td>
+    <td><span class="badge ${roleBadge}">${esc(ROLE_LABELS[u.role] || u.role)}</span></td>
+    <td>
+      <form class="inline-form" data-user="${u.id}" onsubmit="return false">
+        <input name="name" value="${esc(u.name)}" required style="max-width:190px">
+        <select name="role">${Object.entries(ROLE_LABELS)
+          .map(([val, lbl]) => `<option value="${val}" ${u.role === val ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select>
+        <input type="password" name="password" placeholder="Nouveau mdp (optionnel)" style="max-width:170px">
+        <button class="btn btn-sm">Enregistrer</button>
+      </form>
+    </td>
+    <td>${USER.id !== u.id ? `
+      <form method="post" data-confirm="Supprimer cet utilisateur ?">
+        <button class="btn btn-sm btn-danger" data-del="/api/utilisateurs/${u.id}/supprimer">Supprimer</button></form>` : ''}</td>
+  </tr>`;
+  }).join('');
+  render(`
+  <h1>👥 Utilisateurs</h1>
+  <div class="card form-card">
+    <h2>Nouvel utilisateur</h2>
+    <form id="user-form" class="grid-form">
+      <input name="username" placeholder="Identifiant" required>
+      <input name="name" placeholder="Nom affiché" required>
+      <select name="role" required>
+        <option value="" disabled selected>Rôle…</option>
+        ${roleOptions}
+      </select>
+      <input type="password" name="password" placeholder="Mot de passe" required>
+      <button class="btn btn-primary">Créer</button>
+    </form>
+    <p class="muted small">Règles d'accès : le <strong>Compteur 1</strong> ne peut saisir que le comptage 1,
+    le <strong>Compteur 2</strong> que le comptage 2. <strong>Tout le monde</strong> peut saisir le comptage 3 (écarts).
+    L'administrateur peut tout faire.</p>
+  </div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Modifier</th><th></th></tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  bindForm('user-form', async (f) => {
+    const r = await api('/api/utilisateurs', {
+      method: 'POST',
+      body: { username: f.username.value, name: f.name.value, role: f.role.value, password: f.password.value },
+    });
+    viewUtilisateurs();
+    return r;
+  });
+  $$('form[data-user]').forEach((f) => {
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        toastFromResp(await api(`/api/utilisateurs/${f.dataset.user}/modifier`, {
+          method: 'POST',
+          body: { name: f.name.value, role: f.role.value, password: f.password.value },
+        }));
+        viewUtilisateurs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+  bindDeleteButtons();
+}
+
+/* ------------------------------------------------------------- inventaires */
+
+async function viewInventaires() {
+  const [{ inventaires }, { depots }, { zones }] = await Promise.all([
+    api('/api/inventaires'), api('/api/depots'), api('/api/zones'),
+  ]);
+  const zoneBlocks = depots.map((d) => {
+    const zs = zones.filter((z) => z.depot_id === d.id);
+    return `
+      <div class="zone-head zone-opt" data-depot="${d.id}"><strong>${esc(d.code)} — ${esc(d.nom)}</strong></div>
+      <div class="zone-list">
+        ${zs.map((z) => `
+        <label class="zone-opt zone-check" data-depot="${d.id}">
+          <input type="checkbox" name="zone_ids" value="${z.id}"> ${esc(z.code)} — ${esc(z.nom)}
+        </label>`).join('')}
+      </div>`;
+  }).join('');
+  const rows = inventaires.map((inv) => `
+  <tr>
+    <td><strong>${esc(inv.reference)}</strong></td>
+    <td>${esc(inv.depot_nom)}</td>
+    <td>${esc(inv.date_creation)}</td>
+    <td>${invBadge(inv.statut)}${inv.statut === 'cloture' && inv.date_cloture ? ` <span class="muted small">le ${esc(inv.date_cloture)}</span>` : ''}</td>
+    <td>${inv.nb_lignes}</td>
+    <td><a class="btn btn-sm" href="#/inventaire/${inv.id}">Ouvrir</a></td>
+  </tr>`).join('');
+  render(`
+  <h1>🗂️ Inventaires</h1>
+  <div class="card form-card">
+    <h2>Nouvel inventaire</h2>
+    <form id="inv-form">
+      <div class="inline-form">
+        <input name="reference" placeholder="Référence (ex. INV-2026-01)" required style="max-width:260px">
+        <select name="depot_id" id="depot-select" required>
+          <option value="" disabled selected>Dépôt à inventorier…</option>
+          ${depots.map((d) => `<option value="${d.id}">${esc(d.code)} — ${esc(d.nom)}</option>`).join('')}
+        </select>
+      </div>
+      <div id="zones-picker" style="margin-top:12px">${zoneBlocks}</div>
+      <button class="btn btn-primary" style="margin-top:12px">Créer l'inventaire</button>
+    </form>
+    <p class="muted small">Choisissez le dépôt puis cochez les zones à inventorier. Les lignes de comptage
+    sont créées à partir des stocks théoriques de ces zones (photo figée à la création de l'inventaire).</p>
+  </div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Référence</th><th>Dépôt</th><th>Créé le</th><th>Statut</th><th>Lignes</th><th></th></tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  const depotSel = document.getElementById('depot-select');
+  const refreshZones = () => {
+    const d = depotSel.value;
+    $$('.zone-opt').forEach((el) => { el.style.display = (el.dataset.depot === d) ? '' : 'none'; });
+    $$('.zone-check input').forEach((cb) => { cb.checked = false; });
+  };
+  depotSel.addEventListener('change', refreshZones);
+  refreshZones();
+
+  bindForm('inv-form', async (f) => {
+    const zoneIds = $$('#zones-picker input:checked').map((cb) => Number(cb.value));
+    const r = await api('/api/inventaires', {
+      method: 'POST',
+      body: { reference: f.reference.value, depot_id: Number(f.depot_id.value), zone_ids: zoneIds },
+    });
+    if (r.inventaire_id) location.hash = '#/inventaire/' + r.inventaire_id;
+    viewInventaires();
+    return r;
+  });
+}
+
+/* ------------------------------------------------------- détail inventaire */
+
+async function viewInventaire(id) {
+  const { inv, lignes, stats } = await api('/api/inventaires/' + id);
+  const rows = lignes.map((l) => {
+    let ecartHtml = '—';
+    if (l.ecart !== null && l.ecart !== undefined) {
+      const cls = l.ecart > 0 ? 'txt-green' : (l.ecart < 0 ? 'txt-red' : '');
+      ecartHtml = `<span class="${cls}">${l.ecart > 0 ? '+' : ''}${fmtQty(l.ecart)}</span>`;
+    }
+    const who = (v) => (v ? `<span class="muted small">(${esc(v)})</span>` : '');
+    return `
+  <tr class="${l.statut === 'ecart_c3' ? 'row-ecart' : ''}">
+    <td>${esc(l.zone_code)}</td>
+    <td><strong>${esc(l.produit_code)}</strong> — ${esc(l.designation)}</td>
+    <td>${esc(l.unite)}</td>
+    <td>${fmtQty(l.theo)}</td>
+    <td>${fmtQty(l.c1)} ${who(l.c1_user)}</td>
+    <td>${fmtQty(l.c2)} ${who(l.c2_user)}</td>
+    <td>${fmtQty(l.c3)} ${who(l.c3_user)}</td>
+    <td><strong>${fmtQty(l.retenu)}</strong></td>
+    <td>${ecartHtml}</td>
+    <td>${ligneBadge(l.statut, l.statutLabel)}</td>
+  </tr>`;
+  }).join('');
+  render(`
+  <div class="page-head">
+    <h1>🗂️ ${esc(inv.reference)} <span class="muted">— ${esc(inv.depot_code)} ${esc(inv.depot_nom)}</span></h1>
+    <div>${invBadge(inv.statut)}</div>
+  </div>
+  <p class="muted">Créé le ${esc(inv.date_creation)} par ${esc(inv.cree_par_name || '—')}${inv.date_cloture ? ` · clôturé le ${esc(inv.date_cloture)}` : ''}</p>
+
+  <div class="cards">
+    <div class="card"><div class="num">${stats.total}</div><div class="lbl">Lignes à compter</div></div>
+    <div class="card"><div class="num">${stats.attente_c1}</div><div class="lbl">En attente C1</div></div>
+    <div class="card"><div class="num">${stats.attente_c2}</div><div class="lbl">En attente C2</div></div>
+    <div class="card"><div class="num">${stats.ecart_c3}</div><div class="lbl">Écarts — C3 requis</div></div>
+    <div class="card"><div class="num">${stats.valide}</div><div class="lbl">Validées</div></div>
+  </div>
+
+  <div class="actions-bar">
+    <a class="btn btn-primary" href="#/comptage/${inv.id}">✏️ Page de comptage</a>
+    <a class="btn" href="/api/inventaires/${inv.id}/export">⬇️ Export CSV</a>
+    ${inv.statut === 'ouvert' ? `
+    <button class="btn btn-danger" id="cloture-btn" data-confirm="Clôturer cet inventaire ? Cette action est définitive.">🔒 Clôturer</button>` : ''}
+  </div>
+
+  <div class="table-wrap"><table>
+  <thead><tr>
+    <th>Zone</th><th>Produit</th><th>Unité</th><th>Théorique</th>
+    <th>Comptage 1</th><th>Comptage 2</th><th>Comptage 3</th>
+    <th>Retenu</th><th>Écart vs théo</th><th>Statut</th>
+  </tr></thead>
+  <tbody>${rows}</tbody>
+  </table></div>`);
+
+  const cloture = document.getElementById('cloture-btn');
+  if (cloture) cloture.addEventListener('click', async () => {
+    if (!window.confirm('Clôturer cet inventaire ? Cette action est définitive.')) return;
+    try {
+      toastFromResp(await api(`/api/inventaires/${inv.id}/cloturer`, { method: 'POST', body: {} }));
+      viewInventaire(inv.id);
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+/* ------------------------------------------------------- liste des comptages */
+
+async function viewComptageList() {
+  const { inventaires } = await api('/api/inventaires');
+  const cards = inventaires.map((inv) => `
+  <div class="card inv-card">
+    <div class="page-head">
+      <h2>${esc(inv.reference)}</h2>
+      ${invBadge(inv.statut)}
+    </div>
+    <p class="muted">🏢 ${esc(inv.depot_nom)}</p>
+    <div class="bar"><div class="bar-fill" style="width:${inv.stats.progress}%"></div></div>
+    <p class="small muted">${inv.stats.valide}/${inv.stats.total} lignes validées</p>
+    ${inv.statut === 'ouvert' ? `
+    <p>
+      ${inv.mine ? `<span class="badge badge-orange">${inv.mine} ligne(s) à saisir pour vous</span>` : ''}
+      ${inv.ecarts ? `<span class="badge badge-red">${inv.ecarts} écart(s) → comptage 3</span>` : ''}
+      ${!inv.mine && !inv.ecarts ? '<span class="badge badge-green">Rien à saisir pour vous 🎉</span>' : ''}
+    </p>
+    <a class="btn btn-primary btn-block" href="#/comptage/${inv.id}">Ouvrir</a>
+    ` : `
+    <a class="btn btn-block" href="#/comptage/${inv.id}">Consulter</a>`}
+  </div>`).join('');
+  render(`
+  <h1>✏️ Comptages</h1>
+  <div class="info-box">
+    <strong>Rappel des règles :</strong>
+    <ul>
+      <li>Le <strong>compteur 1</strong> saisit le comptage 1, le <strong>compteur 2</strong> saisit le comptage 2
+      (chacun son rôle, jamais les deux).</li>
+      <li>Si comptage 1 ≠ comptage 2 sur une même ligne produit/zone → le <strong>comptage 3 est exigé</strong>
+      et <strong>tout le monde</strong> peut le saisir.</li>
+    </ul>
+  </div>
+  ${inventaires.length ? `<div class="inv-grid">${cards}</div>` : '<div class="card empty">Aucun inventaire pour le moment.</div>'}`);
+}
+
+/* ------------------------------------------------------------- page comptage */
+
+function countRow(l, numero, invId, ouvert) {
+  const c3vals = numero === 3 ? `
+      <div class="ecart-vals">
+        <span class="badge badge-grey">C1 : ${fmtQty(l.c1)}</span>
+        <span class="badge badge-grey">C2 : ${fmtQty(l.c2)}</span>
+        <span class="badge badge-red">Écart à arbitrer</span>
+      </div>` : '';
+  return `
+  <form class="count-row" data-saisir="${invId}" data-ligne="${l.ligne_id}" data-numero="${numero}"
+        data-zone="${l.zone_id}" data-filter-row onsubmit="return false">
+    <div class="count-info">
+      <span class="zone-chip">${esc(l.zone_code)}</span>
+      <div>
+        <strong>${esc(l.produit_code)}</strong> — ${esc(l.designation)} <span class="muted">(${esc(l.unite)})</span>
+        ${c3vals}
+      </div>
+    </div>
+    ${ouvert ? `
+    <div class="count-input">
+      <input type="number" class="qty-input" min="0" step="any" required placeholder="Qté (${esc(l.unite)})">
+      <button class="btn btn-primary">Enregistrer</button>
+    </div>` : ''}
+  </form>`;
+}
+
+async function viewComptage(id) {
+  const { inv, aC1, aC2, ecarts, mine, can, nACompter, zonesInv } = await api('/api/comptage/' + id);
+  const ouvert = inv.statut === 'ouvert';
+
+  const secre1 = can.includes(1) ? `
+    <h2>Comptage 1 — ${aC1.length} ligne(s) restante(s)</h2>
+    ${aC1.length ? '' : '<div class="card empty">✅ Toutes les lignes ont un comptage 1.</div>'}
+    ${aC1.map((l) => countRow(l, 1, inv.id, ouvert)).join('')}` : '';
+  const secre2 = can.includes(2) ? `
+    <h2 style="margin-top:22px">Comptage 2 — ${aC2.length} ligne(s) restante(s)</h2>
+    ${aC2.length ? '' : '<div class="card empty">✅ Toutes les lignes ont un comptage 2.</div>'}
+    ${aC2.map((l) => countRow(l, 2, inv.id, ouvert)).join('')}` : '';
+
+  const mineRows = mine.map((m) => `
+  <tr data-zone="${m.zone_id}" data-filter-row>
+    <td><span class="badge ${m.numero === 1 ? 'badge-blue' : (m.numero === 2 ? 'badge-orange' : 'badge-green')}">C${m.numero}</span></td>
+    <td>${esc(m.zone_code)}</td>
+    <td><strong>${esc(m.produit_code)}</strong> — ${esc(m.designation)}</td>
+    <td>${fmtQty(m.quantite)} ${esc(m.unite)}</td>
+    <td>${esc(m.date_comptage)}</td>
+  </tr>`).join('');
+
+  render(`
+  <div class="page-head">
+    <h1>✏️ Comptage — ${esc(inv.reference)} <span class="muted">(${esc(inv.depot_nom)})</span></h1>
+    <div>${invBadge(inv.statut)}</div>
+  </div>
+  <p><a class="muted small" href="#/comptage">← Retour aux inventaires</a></p>
+
+  ${ouvert ? '' : '<div class="flash info">Inventaire clôturé : consultation uniquement.</div>'}
+
+  <div class="filters">
+    <select id="filter-zone">
+      <option value="">Toutes les zones</option>
+      ${zonesInv.map((z) => `<option value="${z.id}">${esc(z.code)} — ${esc(z.nom)}</option>`).join('')}
+    </select>
+    <input id="filter-search" type="search" placeholder="🔍 Rechercher un produit (code ou nom)…">
+  </div>
+
+  <section class="tabs">
+    <input type="radio" name="tab" id="tab1" checked>
+    <label class="tab-btn" for="tab1">À compter <span class="pill">${nACompter}</span></label>
+    <input type="radio" name="tab" id="tab2">
+    <label class="tab-btn" for="tab2">Comptage 3 (écarts) <span class="pill red">${ecarts.length}</span></label>
+    <input type="radio" name="tab" id="tab3">
+    <label class="tab-btn" for="tab3">Mes saisies <span class="pill">${mine.length}</span></label>
+
+    <div class="tab-panel">${secre1}${secre2}</div>
+
+    <div class="tab-panel">
+      <h2>Comptage 3 — lignes en écart (C1 ≠ C2)</h2>
+      <p class="muted small">Le comptage 3 est exigé uniquement quand le comptage 1 et le comptage 2 diffèrent
+      sur un même produit et une même zone. <strong>Tout utilisateur</strong> peut le saisir.</p>
+      ${ecarts.length ? '' : '<div class="card empty">🎉 Aucun écart à traiter.</div>'}
+      ${ecarts.map((l) => countRow(l, 3, inv.id, ouvert)).join('')}
+    </div>
+
+    <div class="tab-panel">
+      <h2>Mes saisies</h2>
+      ${mine.length ? `
+      <div class="table-wrap"><table>
+      <thead><tr><th>Comptage</th><th>Zone</th><th>Produit</th><th>Quantité saisie</th><th>Le</th></tr></thead>
+      <tbody>${mineRows}</tbody>
+      </table></div>` : `<div class="card empty">Vous n'avez rien saisi sur cet inventaire.</div>`}
+    </div>
+  </section>`);
+
+  // Saisie d'un comptage : POST puis rafraîchissement (onglet conservé).
+  $$('form[data-saisir]').forEach((f) => {
+    f.addEventListener('submit', async () => {
+      const input = f.querySelector('.qty-input');
+      if (!input || !input.value) return;
+      try {
+        const r = await api(`/api/comptage/${inv.id}/saisir`, {
+          method: 'POST',
+          body: {
+            ligne_id: Number(f.dataset.ligne),
+            numero: Number(f.dataset.numero),
+            quantite: input.value,
+          },
+        });
+        toastFromResp(r);
+        SAVED_TAB = ['tab1', 'tab2', 'tab3'].find((t) => document.getElementById(t)?.checked) || null;
+        viewComptage(inv.id);
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+}
+
+/* ---------------------------------------------------------------- routeur */
+
+let lastZonesQuery = new URLSearchParams();
+
+async function route() {
+  const h = location.hash || '#/';
+  if (!USER) {
+    if (h !== '#/login') { location.hash = '#/login'; return; }
+    viewLogin();
+    return;
+  }
+  if (h === '#/login') { location.hash = '#/'; return; }
+  const parts = h.slice(2).split('/').filter(Boolean);
+  try {
+    if (parts.length === 0) return await viewDashboard();
+    switch (parts[0]) {
+      case 'depots': return await viewDepots();
+      case 'zones': {
+        const q = new URLSearchParams(h.split('?')[1] || '');
+        lastZonesQuery = q;
+        return await viewZones(q);
+      }
+      case 'produits': return await viewProduits();
+      case 'stocks': return await viewStocks();
+      case 'utilisateurs': return await viewUtilisateurs();
+      case 'inventaires': return await viewInventaires();
+      case 'inventaire': return await viewInventaire(Number(parts[1]));
+      case 'comptage':
+        if (parts[1]) return await viewComptage(Number(parts[1]));
+        return await viewComptageList();
+      default: return await viewDashboard();
+    }
+  } catch (err) {
+    if (err.status === 401) { USER = null; location.hash = '#/login'; return; }
+    render(`<h1>Erreur</h1><div class="card empty">${esc(err.message)}<br><br><a href="#/">Retour au tableau de bord</a></div>`, USER ? false : true);
+  }
+}
+
+/* ------------------------------------------------------------------- démarrage */
+
+async function boot() {
+  try {
+    const { user } = await api('/api/me');
+    USER = user;
+  } catch {
+    USER = null;
+  }
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+boot();
 </script>
 </body>
 </html>

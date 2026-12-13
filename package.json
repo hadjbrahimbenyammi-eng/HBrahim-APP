@@ -1,8 +1,23 @@
 {
-  "name": "inventaire-multi-depots",
+  "name": "inventaire-3-comptages",
   "version": "1.0.0",
-  "private": true,
+  "description": "Application d'inventaire multi-dépôts / multi-zones — comptage en 3 passes. Intégrations : webhooks n8n + API /api/ext pour LibreChat.",
+  "main": "server.mjs",
   "type": "module",
-  "scripts": { "start": "node server.mjs" },
-  "engines": { "node": ">=20" }
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "inventaire",
+    "stock",
+    "comptage",
+    "n8n",
+    "librechat",
+    "docker"
+  ],
+  "license": "MIT",
+  "private": true
 }

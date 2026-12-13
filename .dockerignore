@@ -1,0 +1,25 @@
+# Fichiers locaux jamais embarqués dans l'image Docker
+node_modules/
+runtime/
+downloads/
+scripts/
+inventaire.db
+inventaire.db-journal
+inventaire.db-wal
+inventaire.db-shm
+*.db
+*.log
+.env
+.env.*
+!.env.example
+.git/
+.gitignore
+README.md
+README-MODIFICATIONS.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
