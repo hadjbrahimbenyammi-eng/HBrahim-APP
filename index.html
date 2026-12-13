@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inventaire multi-dépôts</title>
+<style>
+:root{color-scheme:light;--bg:#e9edf0;--card:#fff;--ink:#17263a;--mut:#5b6b7e;--line:#c5ced8;--tag:#ffd23f;--ok:#177245;--ko:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101923;--card:#1a2735;--ink:#e8eef4;--mut:#9aabbd;--line:#34465a;--ok:#5fd094;--ko:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow","Segoe UI",sans-serif}
+main{max-width:860px;margin:auto;padding:16px}h1{font-size:1.5rem}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px;max-width:100%}
+button{background:var(--ink);color:var(--card);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+article{background:var(--card);border-left:10px solid var(--line);padding:12px;margin:10px 0}
+article.ko{border-color:var(--ko)}article.ok{border-color:var(--ok)}
+.loc{background:var(--tag);color:#17263a;font-weight:700;padding:2px 8px}
+small{color:var(--mut)}textarea{width:100%}[hidden]{display:none!important}#msg{position:sticky;top:0;background:var(--tag);color:#17263a;padding:8px 16px}
+</style>
+</head>
+<body>
+<div id="msg" role="status" hidden></div>
+<main>
+<h1>Inventaire multi-dépôts</h1>
+<form id="login" class="row"><input name="name" placeholder="Utilisateur" required autocomplete="username"><input name="password" type="password" placeholder="Mot de passe" required autocomplete="current-password"><button>Se connecter</button></form>
+<div id="app" hidden>
+<div class="row"><strong id="who"></strong><button id="out">Se déconnecter</button></div>
+<details id="admin"><summary>Administration</summary>
+<p>Importer les articles, un par ligne : dépôt;zone;code;désignation;stock</p>
+<textarea id="csv" rows="4" placeholder="Alger;A1;P001;Vis 6mm;100"></textarea>
+<div class="row"><button id="imp">Importer</button><button id="exp">Exporter en CSV</button><button id="wipe">Vider l’inventaire</button></div>
+<form id="user" class="row"><input name="name" placeholder="Nom" required><input name="password" type="password" placeholder="Mot de passe (8 min.)" required autocomplete="new-password"><select name="role"><option value="C1">Comptage 1</option><option value="C2">Comptage 2</option><option>admin</option></select><button>Enregistrer l’utilisateur</button></form>
+</details>
+<div class="row"><select id="depot"></select><select id="zone"></select><select id="statut"><option value="">Tous les statuts</option><option>à compter</option><option>en cours</option><option>C3 requis</option><option>validé</option></select><input id="q" type="search" placeholder="Code ou désignation"></div>
+<details><summary>Ajouter un article non listé</summary><form id="art" class="row"><input name="depot" placeholder="Dépôt" required><input name="zone" placeholder="Zone" required><input name="code" placeholder="Code" required><input name="nom" placeholder="Désignation"><button>Ajouter l’article</button></form></details>
+<div id="list"></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let me=JSON.parse(sessionStorage.getItem('me')||'null'),lines=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const say=t=>{$('#msg').textContent=t;$('#msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('#msg').hidden=true,4000)};
+async function api(path,data){
+  const r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(me&&{Authorization:'Bearer '+me.token})},body:data&&JSON.stringify(data)});
+  const j=path.endsWith('export')&&r.ok?await r.blob():await r.json();
+  if(!r.ok){if(r.status===401&&me)logout();say(j.error);throw new Error(j.error)}
+  return j;
+}
+function logout(){sessionStorage.removeItem('me');me=null;show()}
+function show(){
+  $('#login').hidden=!!me;$('#app').hidden=!me;if(!me)return;
+  $('#who').textContent=me.name+' : '+(me.role==='admin'?'admin':'comptage '+me.role[1]+' et comptage 3');
+  $('#admin').hidden=me.role!=='admin';load();
+}
+async function load(){lines=await api('/api/lignes');fill('depot','Tous les dépôts');fill('zone','Toutes les zones');render()}
+function fill(k,all){
+  const s=$('#'+k),v=s.value,d=$('#depot').value;
+  const vals=[...new Set(lines.filter(l=>k==='depot'||!d||l.depot===d).map(l=>l[k]))].sort();
+  s.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  s.value=vals.includes(v)?v:'';
+}
+function field(l,t){
+  return `<form class="row" data-id="${esc(l.id)}" data-type="${t}"><label>Comptage ${t[1]}</label><input name="q" type="number" min="0" step="any" required value="${esc(l.mine[t])}"><button>Enregistrer le comptage ${t[1]}</button></form>`;
+}
+function card(l){
+  let h=`<span class="loc">${esc(l.depot)} / ${esc(l.zone)}</span> <b>${esc(l.code)}</b> ${esc(l.nom)}<br><small>${l.statut}</small>`;
+  if(me.role==='admin'){
+    const c=k=>l.counts[k]?`${l.counts[k].q} (${esc(l.counts[k].by)})`:'en attente';
+    h+=`<p>C1 : ${c('c1')}<br>C2 : ${c('c2')}<br>C3 : ${l.counts.c3?c('c3'):'aucun'}<br>Stock : ${l.stock??'non renseigné'}. Final : ${l.final??'en attente'}. Écart : ${l.ecart??'en attente'}</p><button data-reset="${esc(l.id)}">Réinitialiser les comptages</button>`;
+    if(l.statut==='C3 requis'){l.mine={};h+=field(l,'c3')}
+  }else{
+    const mien=me.role.toLowerCase(),both=l.fait.includes('c1')&&l.fait.includes('c2');
+    if(!both&&(!l.fait.includes(mien)||mien in l.mine))h+=field(l,mien);
+    if(l.statut==='C3 requis'||'c3' in l.mine)h+=field(l,'c3');
+  }
+  return `<article class="${l.statut==='validé'?'ok':l.statut==='C3 requis'?'ko':''}">${h}</article>`;
+}
+function render(){
+  const q=$('#q').value.toLowerCase();
+  const f=lines.filter(l=>['depot','zone','statut'].every(k=>!$('#'+k).value||l[k]===$('#'+k).value)&&(l.code+' '+l.nom).toLowerCase().includes(q));
+  $('#list').innerHTML=f.length?`<small>${f.length} article(s)${f.length>100?', 100 affichés : affinez la recherche':''}</small>`+f.slice(0,100).map(card).join(''):'<p>Aucun article. Importez une liste ou changez les filtres.</p>';
+}
+const data=f=>Object.fromEntries(new FormData(f));
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='login'){me=null;me=await api('/api/login',data(f));sessionStorage.setItem('me',JSON.stringify(me));f.reset();return show()}
+  if(f.id==='user'){await api('/api/utilisateur',data(f));f.reset();return say('Utilisateur enregistré')}
+  if(f.id==='art')await api('/api/article',data(f));
+  else await api('/api/comptage',{id:f.dataset.id,type:f.dataset.type,q:data(f).q});
+  f.reset();say('Enregistré');load();
+});
+document.addEventListener('input',e=>{if(e.target.id==='depot')fill('zone','Toutes les zones');if(['depot','zone','statut','q'].includes(e.target.id))render()});
+let armed;
+const twice=b=>{if(armed===b){armed=null;return true}armed=b;say('Cliquez encore une fois pour confirmer');return false};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='out')logout();
+  if(b.id==='imp'){
+    const articles=$('#csv').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(x.includes('\t')?'\t':';')).filter(c=>!/^d[eé]p[oô]t$/i.test(c[0].trim())).map(([depot,zone,code,nom,stock])=>({depot,zone,code,nom,stock}));
+    await api('/api/import',{articles});$('#csv').value='';say(articles.length+' article(s) importé(s)');load();
+  }
+  if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(await api('/api/export'));a.download='inventaire.csv';a.click()}
+  if(b.id==='wipe'&&twice('wipe')){await api('/api/vider',{});load()}
+  if(b.dataset.reset&&twice(b.dataset.reset)){await api('/api/reinitialiser',{id:b.dataset.reset});load()}
+});
+// Actualisation sans effacer une saisie en cours
+setInterval(()=>{if(me&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&![...document.querySelectorAll('#list input')].some(i=>i.value!==i.defaultValue))load()},20000);
+show();
+</script>
+</body>
+</html>
