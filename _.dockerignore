@@ -1,9 +1,0 @@
-node_modules
-data
-.env
-.env.*
-.git
-*.log
-*.zip
-Dockerfile
-.dockerignore
