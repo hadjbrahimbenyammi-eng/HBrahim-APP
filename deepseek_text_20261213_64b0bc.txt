@@ -1,0 +1,44 @@
+
+## 🎁 Bonus : `docker-compose.yml` (les 3 services ensemble)
+
+```yaml
+version: "3.9"
+services:
+  inventaire:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      N8N_URL: http://n8n:5678
+      LIBRECHAT_URL: http://librechat:3080
+      ADMIN_USERS: admin,superviseur
+      BASIC_USERS: jean,marie,paul
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN}
+    networks: [hb-net]
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports: ["5678:5678"]
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      GENERIC_TIMEZONE: Europe/Paris
+      WEBHOOK_URL: http://localhost:5678/
+    volumes: [n8n_data:/home/node/.n8n]
+    networks: [hb-net]
+
+  librechat:
+    image: ghcr.io/danny-avila/librechat:latest
+    ports: ["3080:3080"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3080
+    volumes: [chat_data:/app/client/public/images]
+    networks: [hb-net]
+
+volumes:
+  n8n_data:
+  chat_data:
+
+networks:
+  hb-net:
+    driver: bridge

@@ -1,0 +1,9 @@
+{
+  "event": "inventaire.save",
+  "user": "jean",
+  "depot": "Dépôt A",
+  "zone": "Zone 1",
+  "row": 12,
+  "value": 45,
+  "ts": "2025-01-15T10:30:00.000Z"
+}

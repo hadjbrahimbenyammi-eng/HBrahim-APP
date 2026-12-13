@@ -1,0 +1,13 @@
+inventaire/
+├── .dockerignore
+├── .env
+├── .gitignore
+├── Dockerfile
+├── README-MODIFICATIONS.md
+├── docker-compose.yml
+├── index.html
+├── librechat.env
+├── librechat.yaml
+├── package.json
+├── package-lock.json   ← généré par `npm install`
+└── server.mjs
