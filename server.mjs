@@ -4,9 +4,15 @@ import { randomBytes, scryptSync, timingSafeEqual, createHmac } from 'node:crypt
 
 const E = process.env;
 const PORT = Number(E.PORT || 3000), DIR = E.DATA_DIR || './data', FILE = `${DIR}/db.json`;
-const SECRET = E.SESSION_SECRET || '';
-if (SECRET.length < 32) throw new Error('SESSION_SECRET requis (32 caractères minimum)');
 mkdirSync(DIR, { recursive: true });
+// Secret de session : variable d'environnement, sinon généré une fois et conservé dans DATA_DIR
+let SECRET = E.SESSION_SECRET || '';
+if (SECRET.length < 32) {
+  const f = `${DIR}/session.secret`;
+  if (!existsSync(f)) writeFileSync(f, randomBytes(32).toString('hex'), { mode: 0o600 });
+  SECRET = readFileSync(f, 'utf8');
+  console.warn('SESSION_SECRET absent ou trop court : secret généré et conservé dans ' + f);
+}
 const db = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : { users: [], lines: {} };
 const save = () => { writeFileSync(FILE + '.tmp', JSON.stringify(db)); renameSync(FILE + '.tmp', FILE); };
 
