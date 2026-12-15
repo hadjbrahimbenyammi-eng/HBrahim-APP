@@ -1,404 +1,618 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>F.A.B.S. — Rapports Commerciaux (v2 · n8n + LibreChat)</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réclamations Clients — Console</title>
 <style>
-:root{--navy:#1F4E79;--navy-dark:#153654;--blue:#2B6CB0;--soft:#EBF3FB;--tint:#D6E4F0;--bg:#F4F7FA;--surface:#fff;--border:#E2E8F0;--text:#0F172A;--muted:#64748B;--ok:#059669;--warn:#D97706;--bad:#DC2626;--r:12px}
-*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:14px;background:var(--bg);color:var(--text)}
-.hidden{display:none!important}
-/* Login */
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#153654,#1F4E79 55%,#2B6CB0)}
-.login-card{background:#fff;border-radius:18px;padding:34px;width:min(420px,92vw);box-shadow:0 24px 48px rgba(0,0,0,.3)}
-.login-card h1{color:var(--navy);font-size:22px;margin:0 0 4px}.login-card p{color:var(--muted);margin:0 0 22px;font-size:13px}
-label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px}
-input,select,textarea{width:100%;padding:8px 11px;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-family:inherit}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,176,.15)}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
-.btn.sec{background:#fff;color:var(--navy);border:1px solid #CBD5E1}.btn.sm{padding:5px 10px;font-size:12px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
-.alert.err{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}.alert.info{background:var(--soft);color:var(--navy);border:1px solid var(--tint)}
-/* Shell */
-#shell{display:flex;min-height:100vh}
-aside{width:250px;background:linear-gradient(180deg,var(--navy-dark),var(--navy));color:#E2E8F0;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0}
-aside .brand{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
-aside .brand b{color:#fff;font-size:17px}aside .brand span{font-size:11px;color:#BFD7ED;display:block}
-nav{padding:12px;flex:1}
-nav button{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:4px;border:none;border-radius:10px;background:transparent;color:#D6E4F0;font-size:13.5px;cursor:pointer}
-nav button.active,nav button:hover{background:#fff;color:var(--navy);font-weight:600}
-.userbox{padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px}
-main{margin-left:250px;flex:1;padding:22px 26px;max-width:1400px}
-header.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
-header.top h2{color:var(--navy);margin:0;font-size:19px}
-.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--navy)}
-.badge.ok{background:#ECFDF5;color:var(--ok)}.badge.warn{background:#FFFBEB;color:var(--warn)}.badge.bad{background:#FEF2F2;color:var(--bad)}
-/* Cards & KPI */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
-.card h3{margin:0 0 12px;color:var(--navy);font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:#fff;border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:var(--r);padding:14px}
-.kpi .l{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
-.kpi .v{font-size:20px;font-weight:800;color:var(--navy);margin:4px 0}
-.kpi .s{font-size:12px;color:var(--muted)}
-.tabs{display:inline-flex;background:var(--soft);border:1px solid var(--tint);border-radius:10px;padding:4px;gap:4px;margin-bottom:16px;flex-wrap:wrap}
-.tabs button{border:none;background:transparent;color:var(--navy);font-weight:600;padding:7px 14px;border-radius:7px;cursor:pointer}
-.tabs button.active{background:var(--navy);color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-size:12px}
-td{padding:7px 10px;border-bottom:1px solid #EDF2F7}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
-.bar-row .lbl{width:80px;color:var(--muted)}
-.bar-track{flex:1;background:#E2E8F0;border-radius:999px;height:16px;position:relative}
-.bar-fill{height:100%;border-radius:999px;background:var(--navy)}
-.bar-fill.comp{background:#38BDF8}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.chat-log{background:var(--soft);border-radius:8px;padding:12px;max-height:260px;overflow-y:auto;font-size:13px;white-space:pre-wrap}
-@media(max-width:900px){aside{width:64px}aside .brand span,aside nav button{font-size:0}aside nav button::first-line{font-size:0}main{margin-left:64px}.grid2{grid-template-columns:1fr}}
-@media print{aside,.tabs,.btn{display:none!important}main{margin:0}}
+  :root{
+    --primary:#4f46e5; --primary-dark:#4338ca; --bg:#f1f5f9; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --green:#10b981; --orange:#f59e0b; --red:#ef4444; --blue:#3b82f6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--bg);color:var(--text);min-height:100vh}
+  header{background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header h1{font-size:19px;font-weight:600}
+  header .user{font-size:13px;display:flex;align-items:center;gap:12px}
+  .role-pill{background:rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-weight:600}
+  nav{display:flex;gap:6px;background:#fff;padding:10px 28px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  nav button{border:none;background:none;padding:9px 16px;font-size:14px;color:var(--muted);cursor:pointer;border-radius:8px;font-weight:500;transition:.15s}
+  nav button:hover{background:var(--bg)}
+  nav button.active{background:var(--primary);color:#fff}
+  main{padding:24px 28px;max-width:1400px;margin:0 auto}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px}
+  .stat{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:4px solid var(--primary)}
+  .stat .num{font-size:30px;font-weight:700}
+  .stat .lbl{font-size:13px;color:var(--muted);margin-top:2px}
+  .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:20px}
+  .card h2{font-size:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .toolbar input,.toolbar select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff}
+  .toolbar input{min-width:220px}
+  .btn{border:none;padding:9px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;transition:.15s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-ghost{background:var(--bg);color:var(--text)}
+  .btn-red{background:#fee2e2;color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;padding:10px 12px;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;border-bottom:2px solid var(--border)}
+  td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:hover td{background:#f8fafc}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .b-nouvelle{background:#dbeafe;color:#1d4ed8}
+  .b-cours{background:#fef3c7;color:#b45309}
+  .b-resolue{background:#d1fae5;color:#047857}
+  .b-fermee{background:#e5e7eb;color:#374151}
+  .b-haute{background:#fee2e2;color:#b91c1c}
+  .b-moyenne{background:#fef3c7;color:#b45309}
+  .b-basse{background:#dcfce7;color:#15803d}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;padding:26px}
+  .modal h3{margin-bottom:18px;font-size:18px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-grid .full{grid-column:1/-1}
+  label{font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:5px}
+  input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit}
+  textarea{resize:vertical;min-height:70px}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .timeline{margin-top:10px}
+  .timeline-item{border-left:3px solid var(--primary);padding:8px 0 8px 16px;margin-left:8px;position:relative}
+  .timeline-item::before{content:'';position:absolute;left:-8px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--primary);border:2px solid #fff}
+  .timeline-item .when{font-size:12px;color:var(--muted)}
+  .timeline-item .txt{font-size:14px;margin-top:3px;white-space:pre-wrap}
+  .detail-row{display:grid;grid-template-columns:130px 1fr;gap:8px;font-size:14px;padding:5px 0}
+  .detail-row .k{color:var(--muted);font-weight:600}
+  .empty{text-align:center;color:var(--muted);padding:40px;font-size:14px}
+  .com-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .com-card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar div{height:100%;border-radius:99px}
+  .sub{color:var(--muted);font-size:13px}
+  .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:99;max-width:380px}
+  .toast.show{opacity:1}
+  .alert-banner{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:12px 18px;border-radius:10px;margin-bottom:20px;font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .nav-badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px;font-weight:700}
+  /* Écran de connexion */
+  #login{display:flex;justify-content:center;align-items:center;min-height:100vh;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+  .login-card{background:#fff;border-radius:16px;padding:34px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .login-card h1{font-size:20px;margin-bottom:6px}
+  .login-card .sub{margin-bottom:20px}
+  .login-card label{margin-top:12px}
+  .login-card .btn{width:100%;margin-top:20px;padding:12px}
+  .login-err{background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:8px;font-size:13px;margin-top:14px;display:none}
+  @media(max-width:700px){.form-grid{grid-template-columns:1fr}main{padding:16px}header,nav{padding-left:14px;padding-right:14px}}
 </style>
 </head>
 <body>
 
-<!-- ===================== LOGIN ===================== -->
+<!-- Écran de connexion -->
 <div id="login">
   <div class="login-card">
-    <h1>F.A.B.S. Reporting</h1>
-    <p>Gestion des rapports commerciaux · n8n &amp; LibreChat</p>
-    <div id="login-err" class="alert err hidden"></div>
-    <form id="login-form">
-      <label>Identifiant ou e-mail</label>
-      <input id="lg-id" required placeholder="admin" />
-      <div style="height:10px"></div>
-      <label>Mot de passe</label>
-      <input id="lg-pw" type="password" required placeholder="••••••" />
-      <div style="height:16px"></div>
-      <button class="btn" style="width:100%;justify-content:center">Se connecter</button>
+    <h1>📋 Réclamations Clients</h1>
+    <div class="sub">Connectez-vous pour accéder à la console.</div>
+    <form id="formLogin">
+      <label>Identifiant</label><input id="l_user" autocomplete="username" required>
+      <label>Mot de passe</label><input id="l_pass" type="password" autocomplete="current-password" required>
+      <button class="btn btn-primary" type="submit">Se connecter</button>
+      <div class="login-err" id="loginErr"></div>
     </form>
-    <p style="font-size:11px;color:var(--muted);margin-top:16px">Compte admin initial défini via les variables d'environnement (<code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code>).</p>
   </div>
 </div>
 
-<!-- ===================== APP ===================== -->
-<div id="shell" class="hidden">
-  <aside>
-    <div class="brand"><b>F.A.B.S.</b><span>Reporting v2</span></div>
-    <nav id="nav"></nav>
-    <div class="userbox">
-      <b id="u-name"></b> <span id="u-role" class="badge"></span>
-      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn sm sec" onclick="changePwd()">Mot de passe</button>
-        <button class="btn sm sec" onclick="logout()">Déconnexion</button>
-      </div>
+<!-- Application -->
+<div id="app" style="display:none">
+  <header>
+    <h1>📋 Réclamations Clients</h1>
+    <div class="user">
+      <span class="role-pill" id="rolePill"></span>
+      <span id="userName"></span>
+      <button class="btn btn-sm btn-ghost" onclick="logout()">Déconnexion</button>
     </div>
-  </aside>
-
-  <main>
-    <header class="top">
-      <div><h2 id="pg-title"></h2><span id="pg-sub" style="color:var(--muted);font-size:12.5px"></span></div>
-      <div id="pg-actions"></div>
-    </header>
-    <div id="view"></div>
-  </main>
+  </header>
+  <nav>
+    <button class="active" data-view="dashboard">📊 Tableau de bord <span class="nav-badge" id="navAlert" style="display:none"></span></button>
+    <button data-view="reclamations">📁 Réclamations</button>
+    <button data-view="commerciaux">👤 Suivi par commercial</button>
+    <button data-view="clients">🏢 Clients</button>
+    <button data-view="users" id="navUsers" style="display:none">⚙️ Utilisateurs</button>
+  </nav>
+  <main id="view"></main>
 </div>
 
+<!-- Modale réclamation -->
+<div class="modal-bg" id="modalRec">
+  <div class="modal">
+    <h3 id="modalRecTitle">Nouvelle réclamation</h3>
+    <form id="formRec">
+      <input type="hidden" id="f_id">
+      <div class="form-grid">
+        <div class="full"><label>Référence</label><input id="f_ref" placeholder="Laisser vide = automatique (REC-AAAA-NNN)"></div>
+        <div><label>Client *</label><select id="f_client" required></select></div>
+        <div><label>Commercial responsable *</label><select id="f_com"></select></div>
+        <div><label>Type</label><select id="f_type"></select></div>
+        <div><label>Priorité</label><select id="f_priorite"><option value="Basse">Basse</option><option value="Moyenne" selected>Moyenne</option><option value="Haute">Haute</option></select></div>
+        <div><label>Date</label><input type="date" id="f_date"></div>
+        <div><label>Statut</label><select id="f_statut"></select></div>
+        <div class="full"><label>Objet *</label><input id="f_objet" required></div>
+        <div class="full"><label>Description</label><textarea id="f_desc"></textarea></div>
+        <div class="full"><label>Solution proposée</label><textarea id="f_solution"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modalRec')">Annuler</button>
+        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modale client -->
+<div class="modal-bg" id="modalClient">
+  <div class="modal" style="max-width:480px">
+    <h3>Nouveau client</h3>
+    <form id="formClient">
+      <label>Nom de l'entreprise *</label><input id="c_nom" required>
+      <label>Contact</label><input id="c_contact">
+      <label>Email</label><input type="email" id="c_email">
+      <label>Téléphone</label><input id="c_tel">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modalClient')">Annuler</button>
+        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modale utilisateur (admin) -->
+<div class="modal-bg" id="modalUser">
+  <div class="modal" style="max-width:480px">
+    <h3 id="modalUserTitle">Nouvel utilisateur</h3>
+    <form id="formUser">
+      <input type="hidden" id="u_id">
+      <label>Identifiant de connexion *</label><input id="u_username" required>
+      <label>Nom complet *</label><input id="u_name" required>
+      <label>Email</label><input type="email" id="u_email">
+      <label>Téléphone</label><input id="u_tel">
+      <label>Rôle *</label>
+      <select id="u_role"><option value="commercial">Commercial</option><option value="admin">Administrateur</option></select>
+      <label>Mot de passe <span class="sub">(laisser vide pour ne pas changer)</span></label><input id="u_pass" type="password">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modalUser')">Annuler</button>
+        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modale détail -->
+<div class="modal-bg" id="modalDetail">
+  <div class="modal" id="detailContent"></div>
+</div>
+
+<!-- Modale import Excel -->
+<div class="modal-bg" id="modalImport">
+  <div class="modal" style="max-width:560px">
+    <h3>📥 Importer des clients depuis Excel</h3>
+    <div class="sub" style="margin-bottom:14px">
+      Formats : .xlsx, .xls, .csv. Colonnes reconnues : <strong>Nom</strong> (obligatoire),
+      Contact, Email, Téléphone. Les doublons (même nom) sont ignorés.
+    </div>
+    <input type="file" id="importFile" accept=".xlsx,.xls,.csv" style="padding:8px">
+    <div id="importPreview" style="margin-top:14px"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modalImport')">Fermer</button>
+      <button class="btn btn-primary" id="btnConfirmImport" style="display:none" onclick="confirmImport()">💾 Importer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-const S = { user: null, view: 'dash', period: 'monthly' };
+'use strict';
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const da = v => Number(v||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DA';
-const pc = v => (v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %');
-const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openModal(id){document.getElementById(id).classList.add('open')}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 
-async function api(path, opts = {}) {
-  const o = { credentials:'same-origin', headers:{}, ...opts };
-  if (o.body && typeof o.body === 'object') { o.headers['Content-Type']='application/json'; o.body = JSON.stringify(o.body); }
-  const r = await fetch(path, o);
-  if (r.status === 401) { showLogin(); throw new Error('Session expirée.'); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
-  return j;
-}
-function toast(msg, bad) {
-  const d = document.createElement('div');
-  d.className = 'alert ' + (bad ? 'err' : 'info'); d.textContent = msg;
-  d.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99;min-width:260px;box-shadow:0 8px 20px rgba(0,0,0,.2)';
-  document.body.appendChild(d); setTimeout(() => d.remove(), 3800);
-}
-const isAdmin = () => S.user?.role === 'admin';
+let user=null, clients=[], reclamations=[], meta={};
+let view='dashboard';
 
-/* ---------- Auth ---------- */
-function showLogin() { $('#shell').classList.add('hidden'); $('#login').classList.remove('hidden'); S.user = null; }
-$('#login-form').addEventListener('submit', async e => {
+/* ------------------------------------------------------------ API */
+async function api(url, body){
+  const opts = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {};
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(()=>({error:'Réponse invalide du serveur.'}));
+  if(!res.ok) throw new Error(data.error || 'Erreur '+res.status);
+  return data;
+}
+
+async function loadData(){
+  const d = await api('/api/data');
+  user=d.user; clients=d.clients; reclamations=d.reclamations; meta=d.meta||{};
+}
+
+/* ------------------------------------------------------------ connexion */
+$('#formLogin').addEventListener('submit', async e=>{
   e.preventDefault();
-  try {
-    S.user = await api('/api/auth/login', { method:'POST', body:{ identifier: $('#lg-id').value, password: $('#lg-pw').value } });
-    $('#login').classList.add('hidden'); $('#shell').classList.remove('hidden');
-    boot();
-  } catch (err) { const b = $('#login-err'); b.textContent = err.message; b.classList.remove('hidden'); }
+  $('#loginErr').style.display='none';
+  try{
+    await api('/api/login', {username:$('#l_user').value, password:$('#l_pass').value});
+    await loadData(); showApp();
+  }catch(err){
+    $('#loginErr').textContent=err.message;
+    $('#loginErr').style.display='block';
+  }
 });
-async function logout() { await api('/api/auth/logout',{method:'POST'}); showLogin(); }
-async function changePwd() {
-  const cur = prompt('Mot de passe actuel :'); if (cur === null) return;
-  const nw = prompt('Nouveau mot de passe (6 car. min) :'); if (!nw) return;
-  try { await api('/api/auth/change-password',{method:'POST',body:{currentPassword:cur,newPassword:nw}}); toast('Mot de passe modifié.'); }
-  catch (err) { toast(err.message, true); }
-}
+async function logout(){ try{await api('/api/logout')}catch(e){} location.reload(); }
 
-/* ---------- Navigation ---------- */
-const NAV = [
-  { id:'dash', label:'Tableaux de bord', t:'Tableau de Bord', s:'Hebdomadaire · Mensuel · Trimestriel · Semestriel' },
-  { id:'entries', label:'Saisie Quotidienne', t:'Saisie Quotidienne', s:'1 ligne = 1 contact (TEL ou COMP)' },
-  { id:'claims', label:'Réclamations', t:'Suivi Qualité & Réclamations', s:'Réclamations ouvertes et clôturées' },
-  { id:'users', label:'Utilisateurs (Admin)', t:'Utilisateurs & Intégrations', s:'Admin / User · n8n · LibreChat', admin:true },
-];
-function boot() {
-  $('#u-name').textContent = S.user.fullName;
-  $('#u-role').textContent = isAdmin() ? 'Admin' : 'Commercial';
-  $('#nav').innerHTML = NAV.filter(n => !n.admin || isAdmin()).map(n =>
-    `<button data-v="${n.id}" class="${S.view===n.id?'active':''}">${n.label}</button>`).join('');
-  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { S.view = b.dataset.v; boot(); });
-  const meta = NAV.find(n => n.id === S.view) || NAV[0];
-  $('#pg-title').textContent = meta.t; $('#pg-sub').textContent = meta.s;
+function showApp(){
+  $('#login').style.display='none';
+  $('#app').style.display='block';
+  $('#userName').textContent=user.name;
+  $('#rolePill').textContent=user.roleLabel;
+  $('#navUsers').style.display = user.role==='admin' ? '' : 'none';
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); view=b.dataset.view; render();
+  });
   render();
 }
 
-/* ---------- Vue : Tableaux de bord ---------- */
-async function renderDash() {
-  const now = new Date();
-  const p = S.period;
-  const y = now.getFullYear(), m = now.getMonth()+1, q = Math.floor((m-1)/3)+1, sem = m<=6?1:2;
-  const qs = new URLSearchParams({ periodType:p, year:y, month:m, quarter:q, semester:sem });
-  let d;
-  try { d = await api('/api/dashboard?'+qs); } catch (err) { $('#view').innerHTML = `<div class="alert err">${esc(err.message)}</div>`; return; }
-  const k = d.summary;
-  const statusCls = k.achievementRate>=100?'ok':k.achievementRate>=80?'warn':'bad';
-  const maxY = Math.max(1, ...d.buckets.map(b=>b.metrics.totalRevenueDA));
-  const bars = d.buckets.map(b => {
-    const tel = b.metrics.telRevenueDA, comp = b.metrics.counterRevenueDA;
-    return `<div class="bar-row"><span class="lbl">${esc(b.label)}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${tel/maxY*100}%"></div></div><span>${da(tel)}</span></div>
-      <div class="bar-row"><span class="lbl"></span><div class="bar-track"><div class="bar-fill comp" style="width:${comp/maxY*100}%"></div></div><span>${da(comp)}</span></div>`;
-  }).join('') || '<p class="s" style="color:var(--muted)">Aucune donnée sur la période.</p>';
+/* ------------------------------------------------------------ rendu */
+function render(){
+  const app=$('#view');
+  if(view==='dashboard')app.innerHTML=renderDashboard();
+  if(view==='reclamations')app.innerHTML=renderReclamations();
+  if(view==='commerciaux')app.innerHTML=renderCommerciaux();
+  if(view==='clients')app.innerHTML=renderClients();
+  if(view==='users')app.innerHTML=renderUsers();
+  bindActions();
+  const urgent=reclamations.filter(r=>['Nouvelle','En cours'].includes(r.statut)&&r.priorite==='Haute').length;
+  const b=$('#navAlert');
+  if(urgent){b.textContent=urgent;b.style.display='inline-block'}else{b.style.display='none'}
+}
 
-  const rank = d.ranking.length ? `
-    <div class="card"><h3>Classement des commerciaux</h3><div style="overflow-x:auto"><table>
-      <tr><th>#</th><th>Commercial</th><th class="num">Contacts</th><th class="num">Devis</th><th class="num">Cmd</th><th class="num">CA Total</th><th class="num">Atteinte</th></tr>
-      ${d.ranking.map(r=>`<tr><td>${r.rank}</td><td><b>${esc(r.commercialName)}</b></td><td class="num">${r.metrics.totalContacts}</td>
-        <td class="num">${r.metrics.totalQuotes} (${pc(r.metrics.quoteConversionRate)})</td><td class="num">${r.metrics.totalOrders}</td>
-        <td class="num"><b>${da(r.metrics.totalRevenueDA)}</b></td>
-        <td class="num">${r.metrics.targetRevenueDA>0?pc(r.metrics.achievementRate):'—'}</td></tr>`).join('')}
-    </table></div></div>` : '';
+function statutBadge(s){const cls={'Nouvelle':'b-nouvelle','En cours':'b-cours','Résolue':'b-resolue','Fermée':'b-fermee'}[s]||'';return `<span class="badge ${cls}">${esc(s)}</span>`}
+function prioBadge(p){const cls={'Haute':'b-haute','Moyenne':'b-moyenne','Basse':'b-basse'}[p]||'';return `<span class="badge ${cls}">${esc(p)}</span>`}
+function daysSince(d){if(!d)return null;return Math.floor((Date.now()-new Date(d+'T00:00:00'))/86400000)}
 
-  const alerts = d.alerts.length ? `
-    <div class="card"><h3>Alertes automatiques</h3><table>
-      <tr><th>Indicateur</th><th>Périmètre</th><th class="num">Valeur</th><th>Seuil</th><th>Statut</th></tr>
-      ${d.alerts.map(a=>`<tr><td><b>${esc(a.indicator)}</b></td><td>${esc(a.who)}</td><td class="num">${esc(a.value)}</td>
-        <td>${esc(a.threshold)}</td><td><span class="badge ${a.severity}">${a.severity==='ok'?'OK':a.severity==='warning'?'Vigilance':'Alerte'}</span></td></tr>`).join('')}
-    </table></div>` : '';
+let filterTxt='',filterStatut='',filterCom='',filterPrio='';
 
-  $('#view').innerHTML = `
-    <div class="tabs">
-      ${[['weekly','Hebdomadaire'],['monthly','Mensuel'],['quarterly','Trimestriel'],['semiannual','Semestriel']].map(([id,l])=>
-        `<button class="${p===id?'active':''}" data-p="${id}">${l}</button>`).join('')}
+function renderDashboard(){
+  const s=meta.stats||{};
+  const encours=reclamations.filter(r=>['Nouvelle','En cours'].includes(r.statut))
+    .sort((a,b)=>({'Haute':0,'Moyenne':1,'Basse':2}[a.priorite]-{'Haute':0,'Moyenne':1,'Basse':2}[b.priorite]));
+  return `
+  ${s.retards&&s.retards.length?`<div class="alert-banner">🚨 <strong>${s.retards.length} réclamation(s) URGENTE(s) non résolue(s) depuis plus de 7 jours</strong> (${s.retards.map(r=>esc(r.ref)+' — '+esc(r.com)).join(' · ')}) <button class="btn btn-sm btn-red" onclick="filterPrio='Haute';filterStatut='';filterCom='';filterTxt='';goView('reclamations')">Voir</button></div>`:''}
+  <div class="stats">
+    <div class="stat"><div class="num">${s.total??0}</div><div class="lbl">Réclamations totales</div></div>
+    <div class="stat" style="border-color:var(--blue)"><div class="num">${s.nouvelle??0}</div><div class="lbl">Nouvelles</div></div>
+    <div class="stat" style="border-color:var(--orange)"><div class="num">${s.encours??0}</div><div class="lbl">En cours</div></div>
+    <div class="stat" style="border-color:var(--red)"><div class="num">${s.urgentes??0}</div><div class="lbl">🔴 Urgentes ouvertes</div></div>
+    <div class="stat" style="border-color:var(--green)"><div class="num">${s.tauxResolution??0}%</div><div class="lbl">Taux de résolution</div></div>
+  </div>
+  <div class="card"><h2>⏳ Réclamations à traiter</h2>${tableRec(encours.slice(0,8))}</div>`;
+}
+
+function tableRec(list){
+  if(!list.length)return '<div class="empty">Aucune réclamation.</div>';
+  return `<table><thead><tr>
+    <th>Réf.</th><th>Client</th><th>Objet</th><th>Commercial</th><th>Priorité</th><th>Statut</th><th>Date</th><th>Actions</th>
+  </tr></thead><tbody>
+  ${list.map(r=>`<tr>
+    <td><strong>${esc(r.ref)}</strong></td>
+    <td>${esc(r.client_nom)}</td>
+    <td>${esc(r.objet)}<div class="sub">${esc(r.type)}</div></td>
+    <td>${esc(r.com_nom)}</td>
+    <td>${prioBadge(r.priorite)}</td>
+    <td>${statutBadge(r.statut)}</td>
+    <td>${esc(r.date)}${daysSince(r.date)>=0&&!['Résolue','Fermée'].includes(r.statut)?`<div class="sub">${daysSince(r.date)} j</div>`:''}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-sm btn-ghost" data-detail="${r.id}">👁</button>
+      <button class="btn btn-sm btn-blue" data-edit="${r.id}">✏️</button>
+      ${user.role==='admin'?`<button class="btn btn-sm btn-red" data-del="${r.id}">🗑</button>`:''}
+    </td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderReclamations(){
+  let list=reclamations.filter(r=>{
+    const t=(r.ref+' '+r.objet+' '+r.client_nom+' '+r.com_nom).toLowerCase();
+    return (!filterTxt||t.includes(filterTxt.toLowerCase()))
+      &&(!filterStatut||r.statut===filterStatut)
+      &&(!filterCom||String(r.com_id)===filterCom)
+      &&(!filterPrio||r.priorite===filterPrio);
+  });
+  const isAdmin=user.role==='admin';
+  return `
+  <div class="toolbar">
+    <input id="qTxt" placeholder="🔍 Rechercher (réf, objet, client...)" value="${esc(filterTxt)}">
+    <select id="qStatut"><option value="">Tous statuts</option>${(meta.statuts||[]).map(s=>`<option ${filterStatut===s?'selected':''}>${s}</option>`).join('')}</select>
+    <select id="qPrio"><option value="">Toutes priorités</option>${['Haute','Moyenne','Basse'].map(p=>`<option ${filterPrio===p?'selected':''}>${p}</option>`).join('')}</select>
+    ${isAdmin?`<select id="qCom"><option value="">Tous commerciaux</option>${(meta.stats&&meta.stats.parCommercial||[]).map(c=>`<option value="${c.id}" ${filterCom===String(c.id)?'selected':''}>${esc(c.nom)}</option>`).join('')}</select>`:''}
+    <button class="btn btn-primary" id="btnNewRec">➕ Nouvelle réclamation</button>
+    <button class="btn btn-green" id="btnExport">📤 Export Excel/CSV</button>
+  </div>
+  <div class="card">${tableRec(list)}</div>`;
+}
+
+function renderCommerciaux(){
+  const list=(meta.stats&&meta.stats.parCommercial)||[];
+  const cards=list.map(m=>`
+    <div class="com-card">
+      <h2>👤 ${esc(m.nom)} ${m.urgentes?`<span class="badge b-haute">${m.urgentes} urgent(s)</span>`:''}</h2>
+      <div class="sub">📧 ${esc(m.email||'—')} · 📞 ${esc(m.tel||'—')}</div>
+      <div style="display:flex;gap:14px;margin:12px 0;font-size:14px">
+        <div><strong style="font-size:22px">${m.total}</strong><div class="sub">Total</div></div>
+        <div><strong style="font-size:22px;color:var(--orange)">${m.encours}</strong><div class="sub">En cours</div></div>
+        <div><strong style="font-size:22px;color:var(--green)">${m.resolues}</strong><div class="sub">Résolues</div></div>
+      </div>
+      <div class="sub">Taux de résolution : ${m.taux}%</div>
+      <div class="bar"><div style="width:${m.taux}%;background:var(--green)"></div></div>
+      ${user.role==='admin'?`<div style="margin-top:14px"><button class="btn btn-sm btn-ghost" onclick="filterCom='${m.id}';filterStatut='';filterPrio='';filterTxt='';goView('reclamations')">Voir ses réclamations</button></div>`:''}
+    </div>`).join('');
+  return `<div class="com-grid">${cards||'<div class="empty">Aucun commercial. Les comptes se créent dans ⚙️ Utilisateurs.</div>'}</div>`;
+}
+
+function renderClients(){
+  return `
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnNewClient">➕ Ajouter un client</button>
+    <button class="btn btn-blue" id="btnImport">📥 Importer Excel</button>
+  </div>
+  <div class="card"><table>
+    <thead><tr><th>Entreprise</th><th>Contact</th><th>Email</th><th>Téléphone</th><th>Réclamations</th><th></th></tr></thead>
+    <tbody>
+    ${clients.map(c=>{
+      const nb=reclamations.filter(r=>r.client_id===c.id).length;
+      return `<tr>
+        <td><strong>${esc(c.nom)}</strong></td><td>${esc(c.contact||'—')}</td>
+        <td>${esc(c.email||'—')}</td><td>${esc(c.tel||'—')}</td><td>${nb}</td>
+        <td>${user.role==='admin'?`<button class="btn btn-sm btn-red" data-del-client="${c.id}">🗑</button>`:''}</td>
+      </tr>`;
+    }).join('')||'<tr><td colspan="6" class="empty">Aucun client.</td></tr>'}
+    </tbody></table></div>`;
+}
+
+function renderUsers(){
+  if(user.role!=='admin')return '<div class="card"><div class="empty">Accès réservé à l\'administrateur.</div></div>';
+  return `
+  <div class="toolbar"><button class="btn btn-primary" id="btnNewUser">➕ Ajouter un utilisateur</button></div>
+  <div class="card"><table>
+    <thead><tr><th>Identifiant</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Réclamations</th><th></th></tr></thead>
+    <tbody id="usersBody"></tbody></table></div>`;
+}
+
+function goView(v){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
+  view=v;render();
+}
+
+/* ------------------------------------------------------------ actions */
+function bindActions(){
+  const q=$('#qTxt');
+  if(q)q.oninput=()=>{filterTxt=q.value;render();const n=$('#qTxt');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  const qs=$('#qStatut');if(qs)qs.onchange=()=>{filterStatut=qs.value;render()};
+  const qp=$('#qPrio');if(qp)qp.onchange=()=>{filterPrio=qp.value;render()};
+  const qc=$('#qCom');if(qc)qc.onchange=()=>{filterCom=qc.value;render()};
+  const bn=$('#btnNewRec');if(bn)bn.onclick=newRec;
+  const be=$('#btnExport');if(be)be.onclick=()=>window.open('/api/export','_blank');
+  const bc=$('#btnNewClient');if(bc)bc.onclick=()=>{$('#formClient').reset();openModal('modalClient')};
+  const bi=$('#btnImport');if(bi)bi.onclick=openImport;
+  const bu=$('#btnNewUser');if(bu)bu.onclick=()=>{
+    $('#modalUserTitle').textContent='Nouvel utilisateur';
+    $('#formUser').reset();$('#u_id').value='';$('#u_pass').required=true;openModal('modalUser')};
+  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>showDetail(b.dataset.detail));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRec(b.dataset.edit));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delRec(b.dataset.del));
+  document.querySelectorAll('[data-del-client]').forEach(b=>b.onclick=()=>delClient(b.dataset.delClient));
+  if(user.role==='admin')loadUsersTable();
+}
+
+/* ------------------------------------------------------------ réclamations */
+function nextRef(){
+  const year=new Date().getFullYear();let max=0;
+  reclamations.forEach(r=>{const m=String(r.ref||'').match(new RegExp('^REC-'+year+'-(\\d+)$'));if(m)max=Math.max(max,parseInt(m[1],10))});
+  return 'REC-'+year+'-'+String(max+1).padStart(3,'0');
+}
+function fillSelects(){
+  $('#f_client').innerHTML=clients.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join('');
+  const coms=(meta.stats&&meta.stats.parCommercial)||[];
+  $('#f_com').innerHTML=coms.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join('');
+  $('#f_type').innerHTML=(meta.types||[]).map(t=>`<option>${esc(t)}</option>`).join('');
+  $('#f_statut').innerHTML=(meta.statuts||[]).map(s=>`<option>${esc(s)}</option>`).join('');
+}
+function newRec(){
+  if(!clients.length){toast('Ajoutez d\'abord au moins un client (onglet Clients).');return}
+  fillSelects();
+  $('#modalRecTitle').textContent='Nouvelle réclamation';
+  $('#formRec').reset();$('#f_id').value='';
+  $('#f_ref').value=nextRef();
+  $('#f_date').value=new Date().toISOString().slice(0,10);
+  if(user.role!=='admin'&&$('#f_com').value){$('#f_com').value=user.id}
+  openModal('modalRec');
+}
+function editRec(id){
+  const r=reclamations.find(x=>String(x.id)===String(id));if(!r)return;
+  fillSelects();
+  $('#modalRecTitle').textContent='Modifier '+r.ref;
+  $('#f_id').value=r.id;$('#f_ref').value=r.ref;$('#f_client').value=r.client_id;
+  $('#f_com').value=r.com_id;$('#f_type').value=r.type;$('#f_priorite').value=r.priorite;
+  $('#f_date').value=r.date;$('#f_statut').value=r.statut;$('#f_objet').value=r.objet;
+  $('#f_desc').value=r.desc||'';$('#f_solution').value=r.solution||'';
+  openModal('modalRec');
+}
+$('#formRec').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const data={
+    ref:$('#f_ref').value.trim(),clientId:$('#f_client').value,comId:$('#f_com').value,
+    type:$('#f_type').value,priorite:$('#f_priorite').value,date:$('#f_date').value,
+    statut:$('#f_statut').value,objet:$('#f_objet').value.trim(),
+    desc:$('#f_desc').value.trim(),solution:$('#f_solution').value.trim()
+  };
+  try{
+    const id=$('#f_id').value;
+    if(id){await api(`/api/reclamations/${id}/modifier`,data);toast('Réclamation mise à jour ✅')}
+    else{const r=await api('/api/reclamations',data);toast(r.message||'Réclamation créée ✅')}
+    closeModal('modalRec');await loadData();render();
+  }catch(err){toast('Erreur : '+err.message)}
+});
+async function delRec(id){
+  const r=reclamations.find(x=>String(x.id)===String(id));
+  if(!confirm(`Supprimer la réclamation ${r.ref} ?`))return;
+  try{await api(`/api/reclamations/${id}/supprimer`,{});await loadData();render();toast('Supprimée 🗑')}
+  catch(err){toast('Erreur : '+err.message)}
+}
+async function showDetail(id){
+  const r=reclamations.find(x=>String(x.id)===String(id));if(!r)return;
+  $('#detailContent').innerHTML=`
+    <h3>${esc(r.ref)} — ${esc(r.objet)} ${statutBadge(r.statut)}</h3>
+    <div class="detail-row"><span class="k">Client</span><span>${esc(r.client_nom)}</span></div>
+    <div class="detail-row"><span class="k">Commercial</span><span>${esc(r.com_nom)}</span></div>
+    <div class="detail-row"><span class="k">Type</span><span>${esc(r.type)}</span></div>
+    <div class="detail-row"><span class="k">Priorité</span><span>${prioBadge(r.priorite)}</span></div>
+    <div class="detail-row"><span class="k">Date</span><span>${esc(r.date)} ${daysSince(r.date)>=0?`(${daysSince(r.date)} jours)`:''}</span></div>
+    <div class="detail-row"><span class="k">Description</span><span>${esc(r.desc)||'—'}</span></div>
+    <div class="detail-row"><span class="k">Solution</span><span>${esc(r.solution)||'—'}</span></div>
+    <h3 style="margin-top:20px;font-size:15px">🕐 Suivi du dossier</h3>
+    <div class="timeline">
+      ${(r.suivis||[]).map(s=>`<div class="timeline-item"><div class="when">📅 ${esc(s.date)} ${s.auteur?'· '+esc(s.auteur):''}</div><div class="txt">${esc(s.txt)}</div></div>`).join('')||'<div class="empty">Aucun suivi enregistré.</div>'}
     </div>
-    <div class="kpis">
-      <div class="kpi"><div class="l">CA Total réalisé</div><div class="v">${da(k.totalRevenueDA)}</div><div class="s">Tél ${da(k.telRevenueDA)} · Comp ${da(k.counterRevenueDA)}</div></div>
-      <div class="kpi"><div class="l">Atteinte objectif</div><div class="v">${k.targetRevenueDA>0?pc(k.achievementRate):'Non défini'}</div><div class="s">Obj. ${k.targetRevenueDA>0?da(k.targetRevenueDA):'—'} · <span class="badge ${statusCls}">${esc(k.achievementStatus)}</span></div></div>
-      <div class="kpi"><div class="l">Commandes</div><div class="v">${k.totalOrders}</div><div class="s">Panier moyen ${da(k.averageBasketDA)}</div></div>
-      <div class="kpi"><div class="l">Transformation devis</div><div class="v">${pc(k.quoteConversionRate)}</div><div class="s">${k.quotesAccepted} acceptés / ${k.totalQuotes} émis</div></div>
-      <div class="kpi"><div class="l">Contacts</div><div class="v">${k.totalContacts}</div><div class="s">Appels ${k.totalCalls} · Comptoir ${k.counterClients} · Relances ${k.outgoingRelances}</div></div>
-      <div class="kpi"><div class="l">Réclamations</div><div class="v">${k.openClaims} <span class="s" style="font-size:13px">non clôturées</span></div><div class="s">Total ${k.totalClaims} · Clôturées ${k.closedClaims}</div></div>
-    </div>
-    <div class="card"><h3>Évolution du CA — ${esc(d.periodLabel)}</h3>${bars}</div>
-    ${rank}${alerts}
-    ${isAdmin() ? '' : `
-    <div class="card"><h3>Commentaires qualitatifs (semaine)</h3>
-      <div class="fgrid">
-        <div><label>Points positifs</label><textarea id="wn-p" rows="2"></textarea></div>
-        <div><label>Difficultés</label><textarea id="wn-d" rows="2"></textarea></div>
-        <div><label>Priorités semaine suivante</label><textarea id="wn-x" rows="2"></textarea></div>
-      </div>
-      <div style="text-align:right;margin-top:10px"><button class="btn sm" onclick="saveNote()">Enregistrer</button></div>
-    </div>`}
-    ${isAdmin() && d.commercialId === null ? '' : `
-    <div class="card"><h3>Appréciation ${isAdmin()?'du Responsable (modifiable)':'du Responsable'}</h3>
-      ${isAdmin() ? `
-      <div class="fgrid">
-        <div><label>Note</label><select id="ap-r"><option value="">—</option>${['Excellent','Bon','Moyen','À améliorer'].map(r=>`<option ${d.appreciation?.rating===r?'selected':''}>${r}</option>`).join('')}</select></div>
-        <div style="grid-column:1/-1"><label>Commentaire</label><textarea id="ap-c" rows="2">${esc(d.appreciation?.comment||'')}</textarea></div>
-      </div>
-      <div style="text-align:right;margin-top:10px"><button class="btn sm" onclick="saveApp('${d.periodType}','${d.periodKey}')">Enregistrer l'appréciation</button></div>`
-      : `<p>${d.appreciation ? `<span class="badge">${esc(d.appreciation.rating||'—')}</span> ${esc(d.appreciation.comment||'')}` : '<span style="color:var(--muted)">Aucune appréciation pour cette période.</span>'}</p>`}
-    </div>`}
-    ${isAdmin() ? `
-    <div class="card"><h3>Assistant IA (LibreChat)</h3>
-      <div id="chat-log" class="chat-log" style="margin-bottom:10px">Posez une question sur la performance commerciale de la période en cours…</div>
-      <div style="display:flex;gap:8px"><input id="chat-q" placeholder="Ex. Résume les points d'attention du mois…" style="flex:1" />
-      <button class="btn sm" onclick="askAI()">Envoyer</button></div>
-    </div>` : ''}
-  `;
-  $('#view').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.period = b.dataset.p; renderDash(); });
-}
-async function saveNote() {
-  const now = new Date();
-  try {
-    await api('/api/weekly-notes', { method:'PUT', body:{ year: now.getFullYear(), weekNumber: Math.ceil(((now - new Date(now.getFullYear(),0,1))/86400000 + new Date(now.getFullYear(),0,1).getDay()+1)/7), positivePoints:$('#wn-p').value, difficulties:$('#wn-d').value, nextWeekPriorities:$('#wn-x').value } });
-    toast('Commentaires enregistrés.');
-  } catch (err) { toast(err.message, true); }
-}
-async function saveApp(pt, pk) {
-  try { await api('/api/appreciations', { method:'PUT', body:{ commercialId: Number(prompt('ID du commercial à évaluer :')||0), periodType:pt, periodKey:pk, rating:$('#ap-r').value, comment:$('#ap-c').value } }); toast('Appréciation enregistrée.'); }
-  catch (err) { toast(err.message, true); }
-}
-async function askAI() {
-  const q = $('#chat-q').value.trim(); if (!q) return;
-  $('#chat-log').textContent = '… LibreChat réfléchit …';
-  try {
-    const r = await api('/api/ai/chat', { method:'POST', body:{ question:q } });
-    $('#chat-log').textContent = r.answer;
-  } catch (err) { $('#chat-log').textContent = 'Erreur : ' + err.message; }
-}
-
-/* ---------- Vue : Saisie quotidienne ---------- */
-async function renderEntries() {
-  const qs = new URLSearchParams({ pageSize: 100 });
-  const list = await api('/api/entries?'+qs);
-  const users = isAdmin() ? await api('/api/users') : [];
-  const row = e => `<tr><td>${esc(e.entryDate)}</td><td>${e.commercialName?esc(e.commercialName):''}</td><td>${esc(e.clientName||'—')}</td>
-    <td><span class="badge">${e.channel}</span></td><td><span class="badge">${e.purpose}</span></td>
-    <td class="num"><b>${e.amountDA>0?da(e.amountDA):'—'}</b></td><td>${esc(e.orderNumber||'—')}</td>
-    <td>${e.isClaim?`<span class="badge ${e.isClosed?'ok':'bad'}">${e.isClosed?'Clôturée':'Ouverte'}</span>`:'—'}</td>
-    <td>${e.source==='n8n'?'<span class="badge">n8n</span>':e.source==='web'?'':'<span class="badge">'+esc(e.source)+'</span>'}</td>
-    <td><button class="btn sm sec" onclick="delEntry(${e.id})">Suppr.</button></td></tr>`;
-  $('#view').innerHTML = `
-    <div class="card"><h3>Nouvelle saisie</h3>
-      <div class="fgrid">
-        ${isAdmin()?`<div><label>Commercial</label><select id="e-cid">${users.filter(u=>u.role==='user').map(u=>`<option value="${u.id}">${esc(u.fullName)}</option>`).join('')}</select></div>`:''}
-        <div><label>Date</label><input id="e-date" type="date" value="${new Date().toISOString().slice(0,10)}" /></div>
-        <div><label>Client</label><input id="e-client" placeholder="Raison sociale" /></div>
-        <div><label>Canal</label><select id="e-ch"><option value="TEL">TEL</option><option value="COMP">COMP</option></select></div>
-        <div><label>Objet</label><select id="e-purpose">${['PC','DEV','REL','REC','INF','SUP'].map(p=>`<option>${p}</option>`).join('')}</select></div>
-        <div><label>Montant (DA)</label><input id="e-amt" type="number" step="0.01" value="0" /></div>
-        <div><label>N° devis</label><input id="e-quote" /></div>
-        <div><label>N° commande</label><input id="e-order" /></div>
-        <div><label>Paiement</label><select id="e-pay"><option value="">—</option><option>ESP</option><option>CHQ</option><option>VIRT</option><option>DIFF</option></select></div>
-        <div><label>Statut devis</label><select id="e-st"><option value="">—</option><option>EN ATT</option><option>ACCEPTÉ</option><option>REFUSÉ</option></select></div>
-        <div><label>Réclamation</label><select id="e-claim"><option value="N">N</option><option value="O">O</option></select></div>
-        <div><label>Observations</label><input id="e-obs" /></div>
-      </div>
-      <div style="text-align:right;margin-top:12px"><button class="btn" onclick="addEntry()">Enregistrer</button></div>
-    </div>
-    <div class="card"><h3>Journal (${list.totalCount})</h3><div style="overflow-x:auto"><table>
-      <tr><th>Date</th><th>Commercial</th><th>Client</th><th>Canal</th><th>Objet</th><th class="num">Montant</th><th>Commande</th><th>Récla.</th><th>Source</th><th></th></tr>
-      ${list.items.map(row).join('') || '<tr><td colspan="10" style="color:var(--muted)">Aucune saisie.</td></tr>'}
-    </table></div></div>`;
-}
-async function addEntry() {
-  try {
-    await api('/api/entries', { method:'POST', body:{
-      commercialId: $('#e-cid') ? Number($('#e-cid').value) : undefined,
-      entryDate: $('#e-date').value, clientName: $('#e-client').value, channel: $('#e-ch').value,
-      purpose: $('#e-purpose').value, amountDA: Number($('#e-amt').value||0),
-      quoteNumber: $('#e-quote').value, orderNumber: $('#e-order').value,
-      paymentMethod: $('#e-pay').value, quoteStatus: $('#e-st').value,
-      isClaim: $('#e-claim').value === 'O', observations: $('#e-obs').value
-    }});
-    toast('Saisie enregistrée (et envoyée vers n8n si configuré).'); renderEntries();
-  } catch (err) { toast(err.message, true); }
-}
-async function delEntry(id) {
-  if (!confirm('Supprimer cette saisie ?')) return;
-  try { await api('/api/entries/'+id, { method:'DELETE' }); renderEntries(); } catch (err) { toast(err.message, true); }
-}
-
-/* ---------- Vue : Réclamations ---------- */
-async function renderClaims() {
-  const list = await api('/api/entries?onlyClaims=true&pageSize=200');
-  const row = e => `<tr><td>${esc(e.entryDate)}</td><td>${e.commercialName?esc(e.commercialName):''}</td><td>${esc(e.clientName||'—')}</td>
-    <td>${esc(e.claimNature||e.observations||'—')}</td><td>${esc(e.correctiveAction||'—')}</td>
-    <td>${e.isClosed?'<span class="badge ok">Clôturée</span>':'<span class="badge bad">Ouverte</span>'}</td>
-    <td><button class="btn sm sec" onclick="toggleClaim(${e.id},${e.isClosed})">${e.isClosed?'Réouvrir':'Clôturer'}</button></td></tr>`;
-  const open = list.items.filter(e => !e.isClosed).length;
-  $('#view').innerHTML = `
-    <div class="card"><h3>Réclamations non clôturées : ${open}</h3><div style="overflow-x:auto"><table>
-      <tr><th>Date</th><th>Commercial</th><th>Client</th><th>Nature</th><th>Action corrective</th><th>Statut</th><th></th></tr>
-      ${list.items.map(row).join('') || '<tr><td colspan="7" style="color:var(--muted)">Aucune réclamation.</td></tr>'}
-    </table></div></div>`;
-}
-async function toggleClaim(id, closed) {
-  try {
-    const list = await api('/api/entries?pageSize=500');
-    const e = list.items.find(x => x.id === id); if (!e) return;
-    await api('/api/entries/'+id, { method:'PUT', body:{ ...e, entryDate:e.entryDate, isClosed: !closed } });
-    renderClaims();
-  } catch (err) { toast(err.message, true); }
-}
-
-/* ---------- Vue : Admin (utilisateurs + intégrations) ---------- */
-async function renderUsers() {
-  if (!isAdmin()) { $('#view').innerHTML = '<div class="alert err">Accès réservé aux administrateurs.</div>'; return; }
-  const [users, status, log] = await Promise.all([
-    api('/api/users'), api('/api/integrations/status'), api('/api/integrations/log')
-  ]);
-  $('#view').innerHTML = `
-    <div class="grid2">
-      <div class="card"><h3>Utilisateurs</h3><table>
-        <tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Statut</th><th></th></tr>
-        ${users.map(u=>`<tr><td><b>${esc(u.fullName)}</b></td><td>${esc(u.username)}</td>
-          <td><span class="badge ${u.role==='admin'?'':'ok'}">${u.role}</span></td>
-          <td>${u.isActive?'<span class="badge ok">Actif</span>':'<span class="badge">Inactif</span>'}</td>
-          <td>${u.role!=='admin'?`<button class="btn sm sec" onclick="delUser(${u.id})">Suppr.</button>`:''}</td></tr>`).join('')}
-      </table>
-      <h3 style="margin-top:18px">Nouvel utilisateur</h3>
-      <div class="fgrid">
-        <div><label>Nom complet</label><input id="u-fn" /></div>
-        <div><label>Identifiant</label><input id="u-un" /></div>
-        <div><label>E-mail</label><input id="u-em" type="email" /></div>
-        <div><label>Mot de passe</label><input id="u-pw" type="password" /></div>
-        <div><label>Rôle</label><select id="u-role-sel"><option value="user">User (Commercial)</option><option value="admin">Admin</option></select></div>
-      </div>
-      <div style="text-align:right;margin-top:10px"><button class="btn" onclick="addUser()">Créer</button></div></div>
-      <div>
-        <div class="card"><h3>État des intégrations</h3>
-          <p><b>n8n :</b> ${status.n8n.configured?'<span class="badge ok">Connecté</span>':'<span class="badge warn">Non configuré</span>'} — webhook entrant : <code>POST /api/n8n/webhook</code></p>
-          <p><b>LibreChat :</b> ${status.librechat.configured?'<span class="badge ok">Connecté</span>':'<span class="badge warn">Non configuré</span>'} (modèle : ${esc(status.librechat.model)})</p>
-          <p style="font-size:12px;color:var(--muted)">Configuration via le fichier <code>.env</code> — voir README-MODIFICATIONS.md.</p>
-        </div>
-        <div class="card"><h3>Journal des intégrations (100 derniers)</h3>
-          <div style="max-height:300px;overflow-y:auto"><table>
-            <tr><th>Quand</th><th>Sens</th><th>Système</th><th>Événement</th><th>Statut</th></tr>
-            ${log.map(l=>`<tr><td>${esc(l.created_at)}</td><td>${l.direction==='out'?'→':'←'}</td><td>${l.system}</td><td>${esc(l.event)}</td>
-              <td><span class="badge ${l.status==='ok'?'ok':'bad'}">${l.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Aucun échange enregistré.</td></tr>'}
-          </table></div>
-        </div>
+    <div style="margin-top:14px">
+      <label>Ajouter un commentaire de suivi</label>
+      <textarea id="newSuivi" placeholder="Action réalisée, relance client, décision..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modalDetail')">Fermer</button>
+        <button class="btn btn-primary" id="btnSuivi">➕ Ajouter le suivi</button>
       </div>
     </div>`;
-}
-async function addUser() {
-  try {
-    await api('/api/users', { method:'POST', body:{ fullName:$('#u-fn').value, username:$('#u-un').value, email:$('#u-em').value, password:$('#u-pw').value, role:$('#u-role-sel').value } });
-    toast('Utilisateur créé.'); renderUsers();
-  } catch (err) { toast(err.message, true); }
-}
-async function delUser(id) {
-  if (!confirm('Supprimer cet utilisateur et ses saisies ?')) return;
-  try { await api('/api/users/'+id, { method:'DELETE' }); renderUsers(); } catch (err) { toast(err.message, true); }
-}
-
-function render() {
-  if (S.view === 'dash') renderDash();
-  else if (S.view === 'entries') renderEntries().catch(e => toast(e.message, true));
-  else if (S.view === 'claims') renderClaims().catch(e => toast(e.message, true));
-  else if (S.view === 'users') renderUsers().catch(e => toast(e.message, true));
+  $('#btnSuivi').onclick=async()=>{
+    const txt=$('#newSuivi').value.trim();
+    if(!txt){toast('Saisissez un commentaire.');return}
+    try{
+      await api(`/api/reclamations/${r.id}/suivi`,{txt});
+      await loadData();render();showDetail(r.id);toast('Suivi ajouté ✅');
+    }catch(err){toast('Erreur : '+err.message)}
+  };
+  openModal('modalDetail');
 }
 
-(async function init() {
-  try { S.user = await api('/api/auth/me'); $('#login').classList.add('hidden'); $('#shell').classList.remove('hidden'); boot(); }
-  catch { showLogin(); }
+/* ------------------------------------------------------------ clients */
+$('#formClient').addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    await api('/api/clients',{nom:$('#c_nom').value.trim(),contact:$('#c_contact').value.trim(),email:$('#c_email').value.trim(),tel:$('#c_tel').value.trim()});
+    closeModal('modalClient');await loadData();render();toast('Client ajouté ✅');
+  }catch(err){toast('Erreur : '+err.message)}
+});
+async function delClient(id){
+  if(!confirm('Supprimer ce client ?'))return;
+  try{await api(`/api/clients/${id}/supprimer`,{});await loadData();render()}
+  catch(err){toast('Erreur : '+err.message)}
+}
+
+/* ------------------------------------------------------------ utilisateurs */
+async function loadUsersTable(){
+  try{
+    const d=await api('/api/utilisateurs');
+    const body=$('#usersBody');if(!body)return;
+    body.innerHTML=d.users.map(u=>`<tr>
+      <td><strong>${esc(u.username)}</strong></td><td>${esc(u.name)}</td>
+      <td>${esc(u.email||'—')}</td><td>${esc(u.tel||'—')}</td>
+      <td><span class="badge ${u.role==='admin'?'b-nouvelle':'b-fermee'}">${u.role==='admin'?'Administrateur':'Commercial'}</span></td>
+      <td>${u.nb_reclamations}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-blue" data-edit-user="${u.id}">✏️</button>
+        <button class="btn btn-sm btn-red" data-del-user="${u.id}">🗑</button>
+      </td></tr>`).join('');
+    body.querySelectorAll('[data-edit-user]').forEach(b=>b.onclick=()=>{
+      const u=d.users.find(x=>String(x.id)===b.dataset.editUser);
+      $('#modalUserTitle').textContent='Modifier '+u.username;
+      $('#u_id').value=u.id;$('#u_username').value=u.username;$('#u_username').disabled=true;
+      $('#u_name').value=u.name;$('#u_email').value=u.email||'';$('#u_tel').value=u.tel||'';
+      $('#u_role').value=u.role;$('#u_pass').value='';$('#u_pass').required=false;
+      openModal('modalUser');
+    });
+    body.querySelectorAll('[data-del-user]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('Supprimer cet utilisateur ?'))return;
+      try{await api(`/api/utilisateurs/${b.dataset.delUser}/supprimer`,{});await loadData();render();toast('Utilisateur supprimé.')}
+      catch(err){toast('Erreur : '+err.message)}
+    });
+  }catch(err){/* 403 pour les non-admins : normal */}
+}
+$('#formUser').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id=$('#u_id').value;
+  try{
+    if(id){
+      await api(`/api/utilisateurs/${id}/modifier`,{name:$('#u_name').value.trim(),email:$('#u_email').value.trim(),tel:$('#u_tel').value.trim(),role:$('#u_role').value,password:$('#u_pass').value});
+    }else{
+      await api('/api/utilisateurs',{username:$('#u_username').value.trim(),name:$('#u_name').value.trim(),email:$('#u_email').value.trim(),tel:$('#u_tel').value.trim(),role:$('#u_role').value,password:$('#u_pass').value});
+    }
+    closeModal('modalUser');await loadData();render();toast('Utilisateur enregistré ✅');
+  }catch(err){toast('Erreur : '+err.message)}
+});
+
+/* ------------------------------------------------------------ import Excel */
+let pendingImport=[];
+function openImport(){
+  $('#importFile').value='';$('#importPreview').innerHTML='';$('#btnConfirmImport').style.display='none';
+  pendingImport=[];openModal('modalImport');
+}
+$('#importFile').addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(typeof XLSX==='undefined'){toast('Bibliothèque Excel non chargée : vérifiez votre connexion Internet.');return}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      const pick=(row,keys)=>{for(const k of Object.keys(row)){if(keys.includes(k.toLowerCase().trim()))return row[k]}return ''};
+      pendingImport=rows.map(r=>({
+        nom:String(pick(r,['nom','client','entreprise','nom client','raison sociale'])).trim(),
+        contact:String(pick(r,['contact','personne contact','interlocuteur'])).trim(),
+        email:String(pick(r,['email','e-mail','mail','courriel'])).trim(),
+        tel:String(pick(r,['telephone','téléphone','tel','tél','phone','mobile'])).trim()
+      })).filter(c=>c.nom);
+      if(!pendingImport.length){toast('Aucune ligne valide : vérifiez la colonne "Nom".');return}
+      const dup=pendingImport.filter(c=>clients.some(x=>x.nom.toLowerCase()===c.nom.toLowerCase())).length;
+      const newOnes=pendingImport.length-dup;
+      $('#importPreview').innerHTML=`
+        <div style="margin-bottom:10px;font-size:14px">
+          <strong>${pendingImport.length}</strong> ligne(s) · <strong style="color:var(--green)">${newOnes}</strong> nouveau(x) ·
+          <strong style="color:var(--orange)">${dup}</strong> doublon(s) ignoré(s)
+        </div>
+        <table><thead><tr><th>Nom</th><th>Contact</th><th>Email</th><th>Téléphone</th></tr></thead><tbody>
+        ${pendingImport.filter(c=>!clients.some(x=>x.nom.toLowerCase()===c.nom.toLowerCase())).slice(0,10).map(c=>`<tr><td>${esc(c.nom)}</td><td>${esc(c.contact||'—')}</td><td>${esc(c.email||'—')}</td><td>${esc(c.tel||'—')}</td></tr>`).join('')}
+        ${newOnes>10?`<tr><td colspan="4" class="sub">... et ${newOnes-10} autres</td></tr>`:''}
+        </tbody></table>`;
+      $('#btnConfirmImport').style.display=newOnes?'inline-block':'none';
+    }catch(err){toast('Erreur de lecture du fichier : '+err.message)}
+  };
+  reader.readAsArrayBuffer(file);
+});
+async function confirmImport(){
+  const newOnes=pendingImport.filter(c=>!clients.some(x=>x.nom.toLowerCase()===c.nom.toLowerCase()));
+  if(!newOnes.length){closeModal('modalImport');return}
+  try{
+    const r=await api('/api/clients/import',{clients:newOnes});
+    closeModal('modalImport');await loadData();render();toast(r.message);
+  }catch(err){toast('Erreur : '+err.message)}
+}
+
+/* ------------------------------------------------------------ démarrage */
+// Si une session existe déjà (cookie), ouvrir directement l'application.
+(async()=>{
+  try{ await loadData(); showApp(); }catch(e){ /* non connecté : écran de login affiché */ }
 })();
 </script>
 </body>

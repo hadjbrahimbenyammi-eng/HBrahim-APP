@@ -1,29 +1,12 @@
-# Fichiers jamais copiés dans l'image Docker
-node_modules
-npm-debug.log
-yarn-error.log
-
-# Données locales & secrets (jamais dans l'image)
-.env
-.env.*
-!.env.example
+# Fichiers jamais inclus dans l'image Docker
 data/
 *.db
-*.db-wal
-*.db-shm
-
-# Git & IDE
-.git
-.gitignore
-.vscode
-.idea
-
-# Documentation & artefacts de test
-README-MODIFICATIONS.md
+*.db-journal
 *.log
-coverage
-.nyc_output
-
-# Systèmes
-Thumbs.db
-.DS_Store
+node_modules/
+.git/
+.gitignore
+README-MODIFICATIONS.md
+Dockerfile
+.dockerignore
+.env
