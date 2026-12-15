@@ -404,11 +404,13 @@ route('POST', '/api/login', (ctx) => {
   });
 }, PUBLIC);
 
-route('POST', '/api/logout', (ctx) => {
+const logoutHandler = (ctx) => {
   if (ctx.sid) sessions.delete(ctx.sid);
   ctx.res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0');
   sendJson(ctx.res, 200, { ok: true });
-}, PUBLIC);
+};
+route('POST', '/api/logout', logoutHandler, PUBLIC);
+route('GET', '/api/logout', logoutHandler, PUBLIC);
 
 route('GET', '/api/me', (ctx) => {
   sendJson(ctx.res, 200, { user: ctx.user });
