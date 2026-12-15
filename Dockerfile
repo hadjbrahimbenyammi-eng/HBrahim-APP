@@ -6,9 +6,12 @@
 
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package.json package-lock.json ./
-# Installer les dépendances (better-sqlite3 : binaires précompilées Alpine/musl)
-RUN npm ci --omit=dev || npm install --omit=dev
+# Outils de compilation : better-sqlite3 peut nécessiter node-gyp
+# (Python + make + g++) si aucune binaire précompilé n'est disponible.
+RUN apk add --no-cache python3 make g++
+COPY package.json ./
+# npm install (pas npm ci : le lockfile est régénéré localement au premier build)
+RUN npm install --omit=dev
 
 FROM node:20-alpine AS runner
 ENV NODE_ENV=production

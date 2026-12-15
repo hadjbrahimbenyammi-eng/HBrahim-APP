@@ -16,7 +16,7 @@ La **v1** (dossier `D:\Commercial\src\FabsReporting.Web`) était une application
 | LibreChat | — | **Assistant IA avec contexte KPI** |
 | Configuration | `appsettings.json` | **Variables d'environnement (`.env`)** |
 
-Fichiers de la v2 : `server.mjs`, `index.html`, `package.json`, `package-lock.json`, `Dockerfile`, `.dockerignore`, `.env.example`.
+Fichiers de la v2 : `server.mjs`, `index.html`, `package.json`, `Dockerfile`, `.dockerignore`, `.env.example`. (Le `package-lock.json` est généré automatiquement par `npm install` au premier build.)
 
 ---
 
@@ -26,10 +26,10 @@ Fichiers de la v2 : `server.mjs`, `index.html`, `package.json`, `package-lock.js
 ```bash
 cd fabs-reporting-node
 cp .env.example .env          # Windows : copy .env.example .env
-npm install                   # régénère un package-lock.json complet (hashes d'intégrité)
+npm install                   # génère automatiquement package-lock.json complet (empreintes officielles)
 npm start                     # → http://localhost:3000
 ```
-> **Note sur `package-lock.json`** : le fichier fourni est un amorce minimale (versions + URLs, sans hash `integrity`). Un simple `npm install` le complète automatiquement avec les empreintes officielles du registre npm. Le `Dockerfile` accepte les deux cas (`npm ci || npm install`).
+> **Note sur `package-lock.json`** : ce fichier n'est **pas** stocké dans le dépôt (il était auparavant minimal et cassait `npm ci` en Docker : `prebuild-install: not found` → échec de compilation `better-sqlite3`). Il est généré automatiquement par `npm install` (local ou pendant le `docker build`). Le `Dockerfile` installe également `python3 make g++` dans l'étape builder afin que `better-sqlite3` puisse compiler même si aucun binaire précompilé n'est disponible.
 
 ### B. Avec Docker (recommandé)
 ```bash
