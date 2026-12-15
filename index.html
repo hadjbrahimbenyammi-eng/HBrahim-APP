@@ -1,1112 +1,405 @@
 <!DOCTYPE html>
-<html lang="fr"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saisie d’inventaire</title>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>F.A.B.S. — Rapports Commerciaux (v2 · n8n + LibreChat)</title>
 <style>
-:root{--bg:#f2f4f3;--card:#fff;--ink:#1c2b27;--mute:#5d6e68;--line:#d3dbd8;--accent:#0f6b57;--accent-ink:#fff;--warn:#b3261e;--ok:#0f6b57;--hl:#fff3c4;--c1:#2f6fb5;--c2:#0f6b57;--c3:#c77d12;--c4:#8a96a0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201d;--card:#1d2b27;--ink:#e8efec;--mute:#9bb0a9;--line:#33463f;--accent:#46c2a3;--accent-ink:#0d1a16;--warn:#ff8a80;--ok:#46c2a3;--hl:#4a4320;--c1:#6aa8ec;--c2:#46c2a3;--c3:#f0a94a;--c4:#7f908a}}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,Arial,sans-serif;min-height:100vh}
-main{max-width:980px;margin:0 auto;padding:16px}
-h1{font-size:1.3rem;margin:0 0 4px}
-h2{font-size:1.1rem;margin:0 0 8px}
-p{margin:0 0 12px;color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
-label{display:block;font-weight:600;margin:10px 0 4px}
-select,input[type=text],input[type=password],input[type=number],input[type=search],input[type=url]{width:100%;padding:12px;font-size:1rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-button{font:inherit;font-weight:600;padding:11px 18px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
-button.sec{background:transparent;color:var(--accent)}
-button:disabled{opacity:.6;cursor:wait}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
-.msg{min-height:1.4em;margin-top:8px;font-weight:600}
-.err{color:var(--warn)}.ok{color:var(--ok)}
-.hidden{display:none}
-.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:8px}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:var(--card);z-index:1}
-td.des{white-space:normal;min-width:200px}
-tr.res{cursor:pointer}
-tr.res:hover,tr.res:focus{background:var(--hl);outline:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;margin:8px 0 12px}
-.grid div span{display:block;color:var(--mute);font-size:.82rem}
-.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-.row>div{flex:1;min-width:160px}
-.stat{color:var(--mute);font-size:.9rem}
-h3{font-size:1rem;margin:18px 0 6px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
-.kpi{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
-.kpi span{display:block;color:var(--mute);font-size:.82rem}.kpi b{font-size:1.35rem}
-.brow{display:grid;grid-template-columns:minmax(90px,170px) 1fr;gap:8px;align-items:center;margin:8px 0}
-.blab{font-weight:600;overflow-wrap:anywhere}
-.bline{display:flex;align-items:center;gap:8px;margin:2px 0}
-.btrack{flex:1;height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.bfill{height:100%}.f1{background:var(--c1)}.f2{background:var(--c2)}.f3{background:var(--c3)}.f4{background:var(--c4)}.fe{background:var(--warn)}
-.bval{min-width:120px;font-size:.82rem;color:var(--mute)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;margin:6px 0}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.donutbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+:root{--navy:#1F4E79;--navy-dark:#153654;--blue:#2B6CB0;--soft:#EBF3FB;--tint:#D6E4F0;--bg:#F4F7FA;--surface:#fff;--border:#E2E8F0;--text:#0F172A;--muted:#64748B;--ok:#059669;--warn:#D97706;--bad:#DC2626;--r:12px}
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:14px;background:var(--bg);color:var(--text)}
+.hidden{display:none!important}
+/* Login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#153654,#1F4E79 55%,#2B6CB0)}
+.login-card{background:#fff;border-radius:18px;padding:34px;width:min(420px,92vw);box-shadow:0 24px 48px rgba(0,0,0,.3)}
+.login-card h1{color:var(--navy);font-size:22px;margin:0 0 4px}.login-card p{color:var(--muted);margin:0 0 22px;font-size:13px}
+label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 11px;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,176,.15)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid #CBD5E1}.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.alert.err{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}.alert.info{background:var(--soft);color:var(--navy);border:1px solid var(--tint)}
+/* Shell */
+#shell{display:flex;min-height:100vh}
+aside{width:250px;background:linear-gradient(180deg,var(--navy-dark),var(--navy));color:#E2E8F0;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0}
+aside .brand{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+aside .brand b{color:#fff;font-size:17px}aside .brand span{font-size:11px;color:#BFD7ED;display:block}
+nav{padding:12px;flex:1}
+nav button{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:4px;border:none;border-radius:10px;background:transparent;color:#D6E4F0;font-size:13.5px;cursor:pointer}
+nav button.active,nav button:hover{background:#fff;color:var(--navy);font-weight:600}
+.userbox{padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px}
+main{margin-left:250px;flex:1;padding:22px 26px;max-width:1400px}
+header.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+header.top h2{color:var(--navy);margin:0;font-size:19px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--navy)}
+.badge.ok{background:#ECFDF5;color:var(--ok)}.badge.warn{background:#FFFBEB;color:var(--warn)}.badge.bad{background:#FEF2F2;color:var(--bad)}
+/* Cards & KPI */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;color:var(--navy);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:var(--r);padding:14px}
+.kpi .l{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:800;color:var(--navy);margin:4px 0}
+.kpi .s{font-size:12px;color:var(--muted)}
+.tabs{display:inline-flex;background:var(--soft);border:1px solid var(--tint);border-radius:10px;padding:4px;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:none;background:transparent;color:var(--navy);font-weight:600;padding:7px 14px;border-radius:7px;cursor:pointer}
+.tabs button.active{background:var(--navy);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-size:12px}
+td{padding:7px 10px;border-bottom:1px solid #EDF2F7}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.bar-row .lbl{width:80px;color:var(--muted)}
+.bar-track{flex:1;background:#E2E8F0;border-radius:999px;height:16px;position:relative}
+.bar-fill{height:100%;border-radius:999px;background:var(--navy)}
+.bar-fill.comp{background:#38BDF8}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.chat-log{background:var(--soft);border-radius:8px;padding:12px;max-height:260px;overflow-y:auto;font-size:13px;white-space:pre-wrap}
+@media(max-width:900px){aside{width:64px}aside .brand span,aside nav button{font-size:0}aside nav button::first-line{font-size:0}main{margin-left:64px}.grid2{grid-template-columns:1fr}}
+@media print{aside,.tabs,.btn{display:none!important}main{margin:0}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Saisie d’inventaire</h1>
 
-  <section class="card" id="s-login">
-    <label for="u">Utilisateur</label>
-    <select id="u"><option value="">Chargement…</option></select>
-    <input type="text" id="u2" class="hidden" autocomplete="username" placeholder="Nom d’utilisateur">
-    <div class="msg err" id="u-note" style="font-weight:400;font-size:.9rem"></div>
-    <button type="button" class="sec" id="b-ulist" style="margin-top:6px;padding:6px 12px">↻ Actualiser la liste</button>
-    <label for="p">Mot de passe</label>
-    <input type="password" id="p" autocomplete="current-password">
-    <div id="url-box" class="hidden">
-      <label for="url">Lien du service Google (déploiement Apps Script, se termine par /exec)</label>
-      <input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+<!-- ===================== LOGIN ===================== -->
+<div id="login">
+  <div class="login-card">
+    <h1>F.A.B.S. Reporting</h1>
+    <p>Gestion des rapports commerciaux · n8n &amp; LibreChat</p>
+    <div id="login-err" class="alert err hidden"></div>
+    <form id="login-form">
+      <label>Identifiant ou e-mail</label>
+      <input id="lg-id" required placeholder="admin" />
+      <div style="height:10px"></div>
+      <label>Mot de passe</label>
+      <input id="lg-pw" type="password" required placeholder="••••••" />
+      <div style="height:16px"></div>
+      <button class="btn" style="width:100%;justify-content:center">Se connecter</button>
+    </form>
+    <p style="font-size:11px;color:var(--muted);margin-top:16px">Compte admin initial défini via les variables d'environnement (<code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code>).</p>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="shell" class="hidden">
+  <aside>
+    <div class="brand"><b>F.A.B.S.</b><span>Reporting v2</span></div>
+    <nav id="nav"></nav>
+    <div class="userbox">
+      <b id="u-name"></b> <span id="u-role" class="badge"></span>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm sec" onclick="changePwd()">Mot de passe</button>
+        <button class="btn sm sec" onclick="logout()">Déconnexion</button>
+      </div>
     </div>
-    <div style="margin-top:12px"><button id="b-login">Se connecter</button></div>
-    <div class="msg err" id="m-login" role="alert"></div>
-  </section>
+  </aside>
 
-  <section class="card hidden" id="s-depot">
-    <h2>Choisissez le dépôt à inventorier</h2>
-    <div id="depots" style="display:flex;flex-wrap:wrap;gap:10px"></div>
-    <div class="msg err" id="m-depot" role="alert"></div>
-    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="sec" id="b-out2">Changer d’utilisateur</button><button class="sec" id="b-pass2">Mon mot de passe</button><button class="sec hidden" id="b-dash2">Tableau de bord</button><button class="sec hidden" id="b-zones2">Zones</button></div>
-  </section>
+  <main>
+    <header class="top">
+      <div><h2 id="pg-title"></h2><span id="pg-sub" style="color:var(--muted);font-size:12.5px"></span></div>
+      <div id="pg-actions"></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
 
-  <section class="card hidden" id="s-zone">
-    <h2 id="z-title">Choisissez la zone</h2>
-    <div id="zones" style="display:flex;flex-wrap:wrap;gap:10px"></div>
-    <div class="msg err" id="m-zone-pick" role="alert"></div>
-    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="sec" id="b-zback">← Autre dépôt</button><button class="sec" id="b-out3">Changer d’utilisateur</button></div>
-  </section>
+<script>
+const S = { user: null, view: 'dash', period: 'monthly' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const da = v => Number(v||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DA';
+const pc = v => (v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %');
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 
-  <section class="hidden" id="s-app">
-    <div class="bar">
-      <div><strong id="who"></strong> <span class="stat" id="stat"></span></div>
+async function api(path, opts = {}) {
+  const o = { credentials:'same-origin', headers:{}, ...opts };
+  if (o.body && typeof o.body === 'object') { o.headers['Content-Type']='application/json'; o.body = JSON.stringify(o.body); }
+  const r = await fetch(path, o);
+  if (r.status === 401) { showLogin(); throw new Error('Session expirée.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+  return j;
+}
+function toast(msg, bad) {
+  const d = document.createElement('div');
+  d.className = 'alert ' + (bad ? 'err' : 'info'); d.textContent = msg;
+  d.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99;min-width:260px;box-shadow:0 8px 20px rgba(0,0,0,.2)';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3800);
+}
+const isAdmin = () => S.user?.role === 'admin';
+
+/* ---------- Auth ---------- */
+function showLogin() { $('#shell').classList.add('hidden'); $('#login').classList.remove('hidden'); S.user = null; }
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    S.user = await api('/api/auth/login', { method:'POST', body:{ identifier: $('#lg-id').value, password: $('#lg-pw').value } });
+    $('#login').classList.add('hidden'); $('#shell').classList.remove('hidden');
+    boot();
+  } catch (err) { const b = $('#login-err'); b.textContent = err.message; b.classList.remove('hidden'); }
+});
+async function logout() { await api('/api/auth/logout',{method:'POST'}); showLogin(); }
+async function changePwd() {
+  const cur = prompt('Mot de passe actuel :'); if (cur === null) return;
+  const nw = prompt('Nouveau mot de passe (6 car. min) :'); if (!nw) return;
+  try { await api('/api/auth/change-password',{method:'POST',body:{currentPassword:cur,newPassword:nw}}); toast('Mot de passe modifié.'); }
+  catch (err) { toast(err.message, true); }
+}
+
+/* ---------- Navigation ---------- */
+const NAV = [
+  { id:'dash', label:'Tableaux de bord', t:'Tableau de Bord', s:'Hebdomadaire · Mensuel · Trimestriel · Semestriel' },
+  { id:'entries', label:'Saisie Quotidienne', t:'Saisie Quotidienne', s:'1 ligne = 1 contact (TEL ou COMP)' },
+  { id:'claims', label:'Réclamations', t:'Suivi Qualité & Réclamations', s:'Réclamations ouvertes et clôturées' },
+  { id:'users', label:'Utilisateurs (Admin)', t:'Utilisateurs & Intégrations', s:'Admin / User · n8n · LibreChat', admin:true },
+];
+function boot() {
+  $('#u-name').textContent = S.user.fullName;
+  $('#u-role').textContent = isAdmin() ? 'Admin' : 'Commercial';
+  $('#nav').innerHTML = NAV.filter(n => !n.admin || isAdmin()).map(n =>
+    `<button data-v="${n.id}" class="${S.view===n.id?'active':''}">${n.label}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { S.view = b.dataset.v; boot(); });
+  const meta = NAV.find(n => n.id === S.view) || NAV[0];
+  $('#pg-title').textContent = meta.t; $('#pg-sub').textContent = meta.s;
+  render();
+}
+
+/* ---------- Vue : Tableaux de bord ---------- */
+async function renderDash() {
+  const now = new Date();
+  const p = S.period;
+  const y = now.getFullYear(), m = now.getMonth()+1, q = Math.floor((m-1)/3)+1, sem = m<=6?1:2;
+  const qs = new URLSearchParams({ periodType:p, year:y, month:m, quarter:q, semester:sem });
+  let d;
+  try { d = await api('/api/dashboard?'+qs); } catch (err) { $('#view').innerHTML = `<div class="alert err">${esc(err.message)}</div>`; return; }
+  const k = d.summary;
+  const statusCls = k.achievementRate>=100?'ok':k.achievementRate>=80?'warn':'bad';
+  const maxY = Math.max(1, ...d.buckets.map(b=>b.metrics.totalRevenueDA));
+  const bars = d.buckets.map(b => {
+    const tel = b.metrics.telRevenueDA, comp = b.metrics.counterRevenueDA;
+    return `<div class="bar-row"><span class="lbl">${esc(b.label)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${tel/maxY*100}%"></div></div><span>${da(tel)}</span></div>
+      <div class="bar-row"><span class="lbl"></span><div class="bar-track"><div class="bar-fill comp" style="width:${comp/maxY*100}%"></div></div><span>${da(comp)}</span></div>`;
+  }).join('') || '<p class="s" style="color:var(--muted)">Aucune donnée sur la période.</p>';
+
+  const rank = d.ranking.length ? `
+    <div class="card"><h3>Classement des commerciaux</h3><div style="overflow-x:auto"><table>
+      <tr><th>#</th><th>Commercial</th><th class="num">Contacts</th><th class="num">Devis</th><th class="num">Cmd</th><th class="num">CA Total</th><th class="num">Atteinte</th></tr>
+      ${d.ranking.map(r=>`<tr><td>${r.rank}</td><td><b>${esc(r.commercialName)}</b></td><td class="num">${r.metrics.totalContacts}</td>
+        <td class="num">${r.metrics.totalQuotes} (${pc(r.metrics.quoteConversionRate)})</td><td class="num">${r.metrics.totalOrders}</td>
+        <td class="num"><b>${da(r.metrics.totalRevenueDA)}</b></td>
+        <td class="num">${r.metrics.targetRevenueDA>0?pc(r.metrics.achievementRate):'—'}</td></tr>`).join('')}
+    </table></div></div>` : '';
+
+  const alerts = d.alerts.length ? `
+    <div class="card"><h3>Alertes automatiques</h3><table>
+      <tr><th>Indicateur</th><th>Périmètre</th><th class="num">Valeur</th><th>Seuil</th><th>Statut</th></tr>
+      ${d.alerts.map(a=>`<tr><td><b>${esc(a.indicator)}</b></td><td>${esc(a.who)}</td><td class="num">${esc(a.value)}</td>
+        <td>${esc(a.threshold)}</td><td><span class="badge ${a.severity}">${a.severity==='ok'?'OK':a.severity==='warning'?'Vigilance':'Alerte'}</span></td></tr>`).join('')}
+    </table></div>` : '';
+
+  $('#view').innerHTML = `
+    <div class="tabs">
+      ${[['weekly','Hebdomadaire'],['monthly','Mensuel'],['quarterly','Trimestriel'],['semiannual','Semestriel']].map(([id,l])=>
+        `<button class="${p===id?'active':''}" data-p="${id}">${l}</button>`).join('')}
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">CA Total réalisé</div><div class="v">${da(k.totalRevenueDA)}</div><div class="s">Tél ${da(k.telRevenueDA)} · Comp ${da(k.counterRevenueDA)}</div></div>
+      <div class="kpi"><div class="l">Atteinte objectif</div><div class="v">${k.targetRevenueDA>0?pc(k.achievementRate):'Non défini'}</div><div class="s">Obj. ${k.targetRevenueDA>0?da(k.targetRevenueDA):'—'} · <span class="badge ${statusCls}">${esc(k.achievementStatus)}</span></div></div>
+      <div class="kpi"><div class="l">Commandes</div><div class="v">${k.totalOrders}</div><div class="s">Panier moyen ${da(k.averageBasketDA)}</div></div>
+      <div class="kpi"><div class="l">Transformation devis</div><div class="v">${pc(k.quoteConversionRate)}</div><div class="s">${k.quotesAccepted} acceptés / ${k.totalQuotes} émis</div></div>
+      <div class="kpi"><div class="l">Contacts</div><div class="v">${k.totalContacts}</div><div class="s">Appels ${k.totalCalls} · Comptoir ${k.counterClients} · Relances ${k.outgoingRelances}</div></div>
+      <div class="kpi"><div class="l">Réclamations</div><div class="v">${k.openClaims} <span class="s" style="font-size:13px">non clôturées</span></div><div class="s">Total ${k.totalClaims} · Clôturées ${k.closedClaims}</div></div>
+    </div>
+    <div class="card"><h3>Évolution du CA — ${esc(d.periodLabel)}</h3>${bars}</div>
+    ${rank}${alerts}
+    ${isAdmin() ? '' : `
+    <div class="card"><h3>Commentaires qualitatifs (semaine)</h3>
+      <div class="fgrid">
+        <div><label>Points positifs</label><textarea id="wn-p" rows="2"></textarea></div>
+        <div><label>Difficultés</label><textarea id="wn-d" rows="2"></textarea></div>
+        <div><label>Priorités semaine suivante</label><textarea id="wn-x" rows="2"></textarea></div>
+      </div>
+      <div style="text-align:right;margin-top:10px"><button class="btn sm" onclick="saveNote()">Enregistrer</button></div>
+    </div>`}
+    ${isAdmin() && d.commercialId === null ? '' : `
+    <div class="card"><h3>Appréciation ${isAdmin()?'du Responsable (modifiable)':'du Responsable'}</h3>
+      ${isAdmin() ? `
+      <div class="fgrid">
+        <div><label>Note</label><select id="ap-r"><option value="">—</option>${['Excellent','Bon','Moyen','À améliorer'].map(r=>`<option ${d.appreciation?.rating===r?'selected':''}>${r}</option>`).join('')}</select></div>
+        <div style="grid-column:1/-1"><label>Commentaire</label><textarea id="ap-c" rows="2">${esc(d.appreciation?.comment||'')}</textarea></div>
+      </div>
+      <div style="text-align:right;margin-top:10px"><button class="btn sm" onclick="saveApp('${d.periodType}','${d.periodKey}')">Enregistrer l'appréciation</button></div>`
+      : `<p>${d.appreciation ? `<span class="badge">${esc(d.appreciation.rating||'—')}</span> ${esc(d.appreciation.comment||'')}` : '<span style="color:var(--muted)">Aucune appréciation pour cette période.</span>'}</p>`}
+    </div>`}
+    ${isAdmin() ? `
+    <div class="card"><h3>Assistant IA (LibreChat)</h3>
+      <div id="chat-log" class="chat-log" style="margin-bottom:10px">Posez une question sur la performance commerciale de la période en cours…</div>
+      <div style="display:flex;gap:8px"><input id="chat-q" placeholder="Ex. Résume les points d'attention du mois…" style="flex:1" />
+      <button class="btn sm" onclick="askAI()">Envoyer</button></div>
+    </div>` : ''}
+  `;
+  $('#view').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.period = b.dataset.p; renderDash(); });
+}
+async function saveNote() {
+  const now = new Date();
+  try {
+    await api('/api/weekly-notes', { method:'PUT', body:{ year: now.getFullYear(), weekNumber: Math.ceil(((now - new Date(now.getFullYear(),0,1))/86400000 + new Date(now.getFullYear(),0,1).getDay()+1)/7), positivePoints:$('#wn-p').value, difficulties:$('#wn-d').value, nextWeekPriorities:$('#wn-x').value } });
+    toast('Commentaires enregistrés.');
+  } catch (err) { toast(err.message, true); }
+}
+async function saveApp(pt, pk) {
+  try { await api('/api/appreciations', { method:'PUT', body:{ commercialId: Number(prompt('ID du commercial à évaluer :')||0), periodType:pt, periodKey:pk, rating:$('#ap-r').value, comment:$('#ap-c').value } }); toast('Appréciation enregistrée.'); }
+  catch (err) { toast(err.message, true); }
+}
+async function askAI() {
+  const q = $('#chat-q').value.trim(); if (!q) return;
+  $('#chat-log').textContent = '… LibreChat réfléchit …';
+  try {
+    const r = await api('/api/ai/chat', { method:'POST', body:{ question:q } });
+    $('#chat-log').textContent = r.answer;
+  } catch (err) { $('#chat-log').textContent = 'Erreur : ' + err.message; }
+}
+
+/* ---------- Vue : Saisie quotidienne ---------- */
+async function renderEntries() {
+  const qs = new URLSearchParams({ pageSize: 100 });
+  const list = await api('/api/entries?'+qs);
+  const users = isAdmin() ? await api('/api/users') : [];
+  const row = e => `<tr><td>${esc(e.entryDate)}</td><td>${e.commercialName?esc(e.commercialName):''}</td><td>${esc(e.clientName||'—')}</td>
+    <td><span class="badge">${e.channel}</span></td><td><span class="badge">${e.purpose}</span></td>
+    <td class="num"><b>${e.amountDA>0?da(e.amountDA):'—'}</b></td><td>${esc(e.orderNumber||'—')}</td>
+    <td>${e.isClaim?`<span class="badge ${e.isClosed?'ok':'bad'}">${e.isClosed?'Clôturée':'Ouverte'}</span>`:'—'}</td>
+    <td>${e.source==='n8n'?'<span class="badge">n8n</span>':e.source==='web'?'':'<span class="badge">'+esc(e.source)+'</span>'}</td>
+    <td><button class="btn sm sec" onclick="delEntry(${e.id})">Suppr.</button></td></tr>`;
+  $('#view').innerHTML = `
+    <div class="card"><h3>Nouvelle saisie</h3>
+      <div class="fgrid">
+        ${isAdmin()?`<div><label>Commercial</label><select id="e-cid">${users.filter(u=>u.role==='user').map(u=>`<option value="${u.id}">${esc(u.fullName)}</option>`).join('')}</select></div>`:''}
+        <div><label>Date</label><input id="e-date" type="date" value="${new Date().toISOString().slice(0,10)}" /></div>
+        <div><label>Client</label><input id="e-client" placeholder="Raison sociale" /></div>
+        <div><label>Canal</label><select id="e-ch"><option value="TEL">TEL</option><option value="COMP">COMP</option></select></div>
+        <div><label>Objet</label><select id="e-purpose">${['PC','DEV','REL','REC','INF','SUP'].map(p=>`<option>${p}</option>`).join('')}</select></div>
+        <div><label>Montant (DA)</label><input id="e-amt" type="number" step="0.01" value="0" /></div>
+        <div><label>N° devis</label><input id="e-quote" /></div>
+        <div><label>N° commande</label><input id="e-order" /></div>
+        <div><label>Paiement</label><select id="e-pay"><option value="">—</option><option>ESP</option><option>CHQ</option><option>VIRT</option><option>DIFF</option></select></div>
+        <div><label>Statut devis</label><select id="e-st"><option value="">—</option><option>EN ATT</option><option>ACCEPTÉ</option><option>REFUSÉ</option></select></div>
+        <div><label>Réclamation</label><select id="e-claim"><option value="N">N</option><option value="O">O</option></select></div>
+        <div><label>Observations</label><input id="e-obs" /></div>
+      </div>
+      <div style="text-align:right;margin-top:12px"><button class="btn" onclick="addEntry()">Enregistrer</button></div>
+    </div>
+    <div class="card"><h3>Journal (${list.totalCount})</h3><div style="overflow-x:auto"><table>
+      <tr><th>Date</th><th>Commercial</th><th>Client</th><th>Canal</th><th>Objet</th><th class="num">Montant</th><th>Commande</th><th>Récla.</th><th>Source</th><th></th></tr>
+      ${list.items.map(row).join('') || '<tr><td colspan="10" style="color:var(--muted)">Aucune saisie.</td></tr>'}
+    </table></div></div>`;
+}
+async function addEntry() {
+  try {
+    await api('/api/entries', { method:'POST', body:{
+      commercialId: $('#e-cid') ? Number($('#e-cid').value) : undefined,
+      entryDate: $('#e-date').value, clientName: $('#e-client').value, channel: $('#e-ch').value,
+      purpose: $('#e-purpose').value, amountDA: Number($('#e-amt').value||0),
+      quoteNumber: $('#e-quote').value, orderNumber: $('#e-order').value,
+      paymentMethod: $('#e-pay').value, quoteStatus: $('#e-st').value,
+      isClaim: $('#e-claim').value === 'O', observations: $('#e-obs').value
+    }});
+    toast('Saisie enregistrée (et envoyée vers n8n si configuré).'); renderEntries();
+  } catch (err) { toast(err.message, true); }
+}
+async function delEntry(id) {
+  if (!confirm('Supprimer cette saisie ?')) return;
+  try { await api('/api/entries/'+id, { method:'DELETE' }); renderEntries(); } catch (err) { toast(err.message, true); }
+}
+
+/* ---------- Vue : Réclamations ---------- */
+async function renderClaims() {
+  const list = await api('/api/entries?onlyClaims=true&pageSize=200');
+  const row = e => `<tr><td>${esc(e.entryDate)}</td><td>${e.commercialName?esc(e.commercialName):''}</td><td>${esc(e.clientName||'—')}</td>
+    <td>${esc(e.claimNature||e.observations||'—')}</td><td>${esc(e.correctiveAction||'—')}</td>
+    <td>${e.isClosed?'<span class="badge ok">Clôturée</span>':'<span class="badge bad">Ouverte</span>'}</td>
+    <td><button class="btn sm sec" onclick="toggleClaim(${e.id},${e.isClosed})">${e.isClosed?'Réouvrir':'Clôturer'}</button></td></tr>`;
+  const open = list.items.filter(e => !e.isClosed).length;
+  $('#view').innerHTML = `
+    <div class="card"><h3>Réclamations non clôturées : ${open}</h3><div style="overflow-x:auto"><table>
+      <tr><th>Date</th><th>Commercial</th><th>Client</th><th>Nature</th><th>Action corrective</th><th>Statut</th><th></th></tr>
+      ${list.items.map(row).join('') || '<tr><td colspan="7" style="color:var(--muted)">Aucune réclamation.</td></tr>'}
+    </table></div></div>`;
+}
+async function toggleClaim(id, closed) {
+  try {
+    const list = await api('/api/entries?pageSize=500');
+    const e = list.items.find(x => x.id === id); if (!e) return;
+    await api('/api/entries/'+id, { method:'PUT', body:{ ...e, entryDate:e.entryDate, isClosed: !closed } });
+    renderClaims();
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ---------- Vue : Admin (utilisateurs + intégrations) ---------- */
+async function renderUsers() {
+  if (!isAdmin()) { $('#view').innerHTML = '<div class="alert err">Accès réservé aux administrateurs.</div>'; return; }
+  const [users, status, log] = await Promise.all([
+    api('/api/users'), api('/api/integrations/status'), api('/api/integrations/log')
+  ]);
+  $('#view').innerHTML = `
+    <div class="grid2">
+      <div class="card"><h3>Utilisateurs</h3><table>
+        <tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Statut</th><th></th></tr>
+        ${users.map(u=>`<tr><td><b>${esc(u.fullName)}</b></td><td>${esc(u.username)}</td>
+          <td><span class="badge ${u.role==='admin'?'':'ok'}">${u.role}</span></td>
+          <td>${u.isActive?'<span class="badge ok">Actif</span>':'<span class="badge">Inactif</span>'}</td>
+          <td>${u.role!=='admin'?`<button class="btn sm sec" onclick="delUser(${u.id})">Suppr.</button>`:''}</td></tr>`).join('')}
+      </table>
+      <h3 style="margin-top:18px">Nouvel utilisateur</h3>
+      <div class="fgrid">
+        <div><label>Nom complet</label><input id="u-fn" /></div>
+        <div><label>Identifiant</label><input id="u-un" /></div>
+        <div><label>E-mail</label><input id="u-em" type="email" /></div>
+        <div><label>Mot de passe</label><input id="u-pw" type="password" /></div>
+        <div><label>Rôle</label><select id="u-role-sel"><option value="user">User (Commercial)</option><option value="admin">Admin</option></select></div>
+      </div>
+      <div style="text-align:right;margin-top:10px"><button class="btn" onclick="addUser()">Créer</button></div></div>
       <div>
-        <button class="sec" id="b-refresh">Actualiser</button>
-        <button class="sec" id="b-depot">Changer de dépôt</button>
-        <button class="sec hidden" id="b-zone">Changer de zone</button>
-        <button class="sec" id="b-pass">Mon mot de passe</button>
-        <button class="sec hidden" id="b-dash">Tableau de bord</button>
-        <button class="sec hidden" id="b-zones">Zones</button>
-        <button class="sec" id="b-out">Changer d’utilisateur</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <label for="q">Rechercher (code, code à barre, référence, désignation)</label>
-      <input type="search" id="q" autocomplete="off" placeholder="Scannez ou tapez, puis Entrée">
-      <div style="margin-top:10px"><button class="sec" id="b-recount">Voir les produits à recompter (comptage 3)</button></div>
-      <div class="msg" id="m-search" role="status"></div>
-      <div class="list hidden" id="listbox">
-        <table><thead><tr><th>Famille</th><th>Désignation</th><th>Couleur</th><th>Code</th><th>Code à barre</th><th>Référence</th><th>Reference</th><th>État</th></tr></thead><tbody id="tb"></tbody></table>
-      </div>
-    </div>
-
-    <div class="card hidden" id="detail">
-      <h2 id="d-title"></h2>
-      <div class="grid" id="info"></div>
-      <div id="own" class="hidden">
-        <p id="own-msg" style="font-weight:600;margin:6px 0 10px"></p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button id="b-rep">Changer la quantité</button>
-          <button class="sec" id="b-add">Ajouter une quantité</button>
+        <div class="card"><h3>État des intégrations</h3>
+          <p><b>n8n :</b> ${status.n8n.configured?'<span class="badge ok">Connecté</span>':'<span class="badge warn">Non configuré</span>'} — webhook entrant : <code>POST /api/n8n/webhook</code></p>
+          <p><b>LibreChat :</b> ${status.librechat.configured?'<span class="badge ok">Connecté</span>':'<span class="badge warn">Non configuré</span>'} (modèle : ${esc(status.librechat.model)})</p>
+          <p style="font-size:12px;color:var(--muted)">Configuration via le fichier <code>.env</code> — voir README-MODIFICATIONS.md.</p>
+        </div>
+        <div class="card"><h3>Journal des intégrations (100 derniers)</h3>
+          <div style="max-height:300px;overflow-y:auto"><table>
+            <tr><th>Quand</th><th>Sens</th><th>Système</th><th>Événement</th><th>Statut</th></tr>
+            ${log.map(l=>`<tr><td>${esc(l.created_at)}</td><td>${l.direction==='out'?'→':'←'}</td><td>${l.system}</td><td>${esc(l.event)}</td>
+              <td><span class="badge ${l.status==='ok'?'ok':'bad'}">${l.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Aucun échange enregistré.</td></tr>'}
+          </table></div>
         </div>
       </div>
-      <div id="entry">
-        <div class="row">
-          <div><label for="inv" id="l-inv">Quantité comptée</label><input type="number" id="inv" min="0" step="any" inputmode="decimal"></div>
-          <button id="b-save">Valider</button>
-        </div>
-        <div class="msg" id="m-tot" aria-live="polite"></div>
-      </div>
-      <div style="margin-top:10px"><button class="sec" id="b-cancel">Fermer</button></div>
-      <div class="msg" id="m-save" role="status"></div>
-    </div>
-  </section>
-  <section class="card hidden" id="dash-box">
-    <div class="bar">
-      <h2 style="margin:0">Tableau de bord</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <label style="display:inline-flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" id="d-auto"> Actualisation auto (60 s)</label>
-        <button class="sec" id="d-refresh">↻ Recalculer</button>
-        <button class="sec" id="d-csv">Exporter en CSV</button>
-        <button class="sec" id="d-tb">Ouvrir la feuille TB</button>
-        <button class="sec" id="d-close">Fermer</button>
-      </div>
-    </div>
-    <div class="stat" id="d-upd"></div>
-    <div class="kpis" id="d-kpi"></div>
-    <h3>État global des produits</h3>
-    <div class="donutbox"><div id="d-donut"></div><div class="legend" id="d-legend" style="flex-direction:column"></div></div>
-    <h3>Avancement par dépôt et par comptage</h3>
-    <div class="legend"><span><i class="f1"></i>Comptage 1</span><span><i class="f2"></i>Comptage 2</span><span><i class="f3"></i>Comptage 3 (sur les écarts)</span></div>
-    <div id="d-prog"></div>
-    <h3>Avancement par zone</h3>
-    <div class="legend"><span><i class="f2"></i>Comptage 2 (sur les lignes comptées)</span><span><i class="f3"></i>Comptage 3 (sur les écarts)</span><span><i class="f1"></i>Terminés</span></div>
-    <div id="d-progz"></div>
-    <h3>% d’erreur par dépôt</h3>
-    <div id="d-errdep"></div>
-    <h3>% d’erreur par utilisateur</h3>
-    <div id="d-erruser"></div>
-    <h3>Détail par dépôt</h3>
-    <div class="list" style="max-height:none"><table><thead><tr id="d-th1"></tr></thead><tbody id="d-tb1"></tbody></table></div>
-    <h3>Détail par zone</h3>
-    <div class="list" style="max-height:none"><table><thead><tr id="d-th3"></tr></thead><tbody id="d-tb3"></tbody></table></div>
-    <h3>Détail par utilisateur</h3>
-    <div class="list" style="max-height:none"><table><thead><tr id="d-th2"></tr></thead><tbody id="d-tb2"></tbody></table></div>
-    <p class="stat">Erreur d’un dépôt : produits dont les comptages 1 et 2 diffèrent, sur les produits comparés. Erreur d’un utilisateur : ses comptages 1 et 2 différents de la valeur retenue (comptage 3), sur ses comptages vérifiables ; les écarts pas encore départagés sont comptés « en attente ». Dans un dépôt à zones, un produit peut être absent d’une zone : les pourcentages se calculent sur les lignes comptées au comptage 1.</p>
-    <div class="msg" id="m-dash" role="status"></div>
-  </section>
+    </div>`;
+}
+async function addUser() {
+  try {
+    await api('/api/users', { method:'POST', body:{ fullName:$('#u-fn').value, username:$('#u-un').value, email:$('#u-em').value, password:$('#u-pw').value, role:$('#u-role-sel').value } });
+    toast('Utilisateur créé.'); renderUsers();
+  } catch (err) { toast(err.message, true); }
+}
+async function delUser(id) {
+  if (!confirm('Supprimer cet utilisateur et ses saisies ?')) return;
+  try { await api('/api/users/'+id, { method:'DELETE' }); renderUsers(); } catch (err) { toast(err.message, true); }
+}
 
-  <section class="card hidden" id="acct-box">
-    <h2>Changer mon mot de passe</h2>
-    <label for="pw0">Mot de passe actuel</label>
-    <input type="password" id="pw0" autocomplete="current-password">
-    <label for="pw1">Nouveau mot de passe (4 caractères minimum)</label>
-    <input type="password" id="pw1" autocomplete="new-password">
-    <label for="pw2">Confirmer le nouveau mot de passe</label>
-    <input type="password" id="pw2" autocomplete="new-password">
-    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-      <button id="b-changepw">Changer le mot de passe</button>
-      <button class="sec" id="b-closepw">Fermer</button>
-    </div>
-    <div class="msg" id="m-pw" role="status"></div>
-  </section>
+function render() {
+  if (S.view === 'dash') renderDash();
+  else if (S.view === 'entries') renderEntries().catch(e => toast(e.message, true));
+  else if (S.view === 'claims') renderClaims().catch(e => toast(e.message, true));
+  else if (S.view === 'users') renderUsers().catch(e => toast(e.message, true));
+}
 
-  <details class="card hidden" id="admin-box">
-    <summary><strong>Administration : lien du service et utilisateurs</strong></summary>
-    <label for="url2">Lien du service Google (déploiement Apps Script, se termine par /exec)</label>
-    <input type="url" id="url2" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-      <button id="b-saveurl">Enregistrer le lien sur ce poste</button>
-      <button class="sec" id="b-export">Télécharger la page avec ce lien intégré</button>
-    </div>
-    <p class="stat" style="margin:8px 0 0">Envoyez ce fichier aux autres ordinateurs ou téléphones : le lien y est déjà configuré et s’enregistre tout seul sur l’appareil.</p>
-    <div class="msg" id="m-url" role="status"></div>
-
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>Ajouter un utilisateur</h2>
-    <label for="nu">Nom d’utilisateur</label>
-    <input type="text" id="nu" autocomplete="off">
-    <label for="np">Mot de passe</label>
-    <input type="text" id="np" autocomplete="off">
-    <label>Dépôts autorisés</label>
-    <div id="nd"></div>
-    <label>Comptages autorisés (dans chacun de ses dépôts)</label>
-    <div id="nc"></div>
-    <div style="margin-top:12px"><button id="b-adduser">Ajouter l’utilisateur</button></div>
-    <div class="msg" id="m-user" role="status"></div>
-
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>Comptes utilisateurs</h2>
-    <div class="list" style="max-height:40vh">
-      <table><thead><tr><th>Nom</th><th>Dépôts</th><th>Comptages</th><th>État</th><th></th></tr></thead><tbody id="au-body"></tbody></table>
-    </div>
-    <div class="card hidden" id="dep-editor" style="margin-top:12px">
-      <h2 id="de-title"></h2>
-      <div id="de-list"></div>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-        <button id="b-de-save">Enregistrer les dépôts</button>
-        <button class="sec" id="b-de-cancel">Annuler</button>
-      </div>
-      <div class="msg" id="m-de" role="status"></div>
-    </div>
-    <div class="card hidden" id="cnt-editor" style="margin-top:12px">
-      <h2 id="ce-title"></h2>
-      <div id="ce-list"></div>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-        <button id="b-ce-save">Enregistrer les comptages</button>
-        <button class="sec" id="b-ce-cancel">Annuler</button>
-      </div>
-      <div class="msg" id="m-ce" role="status"></div>
-    </div>
-    <div style="margin-top:10px"><button class="sec" id="b-au">↻ Actualiser les comptes</button></div>
-    <div class="msg" id="m-au" role="status"></div>
-
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2>Créer un dépôt</h2>
-    <label for="dn-name">Nom du nouveau dépôt</label>
-    <input type="text" id="dn-name" autocomplete="off">
-    <div style="margin-top:12px"><button id="b-adddepot">Créer le dépôt</button></div>
-    <div class="msg" id="m-dep" role="status"></div>
-
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2 id="zones-sec">Zones</h2>
-    <p class="stat">Un dépôt peut avoir plusieurs zones, comptées séparément. La quantité du dépôt est la somme des quantités des zones. Dans une zone, un utilisateur ne peut pas faire à la fois le comptage 1 et le comptage 2 (le comptage 3 est libre).</p>
-    <label for="zn-depot">Dépôt</label>
-    <select id="zn-depot"></select>
-    <label for="zn-name">Nom de la nouvelle zone</label>
-    <input type="text" id="zn-name" autocomplete="off">
-    <div style="margin-top:12px"><button id="b-addzone">Créer la zone</button></div>
-    <div class="msg" id="m-zone" role="status"></div>
-    <h3>Zones et utilisateurs affectés</h3>
-    <div class="list" style="max-height:40vh">
-      <table><thead><tr><th>Dépôt</th><th>Zone</th><th>Comptage 1</th><th>Comptage 2</th><th>Comptage 3</th><th></th></tr></thead><tbody id="zl-body"></tbody></table>
-    </div>
-    <div class="card hidden" id="zone-editor" style="margin-top:12px">
-      <h2 id="ze-title"></h2>
-      <p class="stat">Choisissez qui peut faire chaque comptage dans cette zone.</p>
-      <div class="grid">
-        <div><b>Comptage 1</b><div id="ze-1"></div></div>
-        <div><b>Comptage 2</b><div id="ze-2"></div></div>
-        <div><b>Comptage 3</b><div id="ze-3"></div></div>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-        <button id="b-ze-save">Enregistrer l’affectation</button>
-        <button class="sec" id="b-ze-cancel">Annuler</button>
-      </div>
-      <div class="msg" id="m-ze" role="status"></div>
-    </div>
-    <div style="margin-top:10px"><button class="sec" id="b-zl">↻ Actualiser les zones</button></div>
-    <div class="msg" id="m-zl" role="status"></div>
-
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <h2 id="open-sec">Ouverture et fermeture des comptages</h2>
-    <p class="stat">Un comptage fermé ne peut plus être saisi ni modifié par les utilisateurs (l’administrateur n’est jamais bloqué). Par défaut, tous les comptages sont ouverts.</p>
-    <div class="list" style="max-height:40vh">
-      <table><thead><tr><th>Dépôt</th><th>Zone</th><th>Comptage 1</th><th>Comptage 2</th><th>Comptage 3</th></tr></thead><tbody id="op-body"></tbody></table>
-    </div>
-    <div style="margin-top:10px"><button class="sec" id="b-op">↻ Actualiser</button></div>
-    <div class="msg" id="m-op" role="status"></div>
-  </details>
-</main>
-
-<script>
-(function(){var real=window.fetch.bind(window);
-var cfg=real("api/config").then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-window.hbCfg=cfg;
-window.fetch=function(u,o){return cfg.then(function(c){return c&&u===c.gasUrl&&o&&o.method==="POST"?real("api/gas",o):real(u,o)})};
+(async function init() {
+  try { S.user = await api('/api/auth/me'); $('#login').classList.add('hidden'); $('#shell').classList.remove('hidden'); boot(); }
+  catch { showLogin(); }
 })();
 </script>
-<script>
-(function(){
-  // Vous pouvez coller ici le lien /exec pour qu'il soit prérempli pour tous les postes :
-  var DEFAULT_URL="https://script.google.com/macros/s/AKfycbwpM3QZ_ujJXu3V6AIRjASjuIE3TMwjI6BRLt5YRuhd8sNeLQPa51CxvsPTTzUWECIY/exec";
-  // Copie de la page telle qu'elle est chargée : sert à générer un fichier avec le lien intégré
-  var SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
-
-  var $=function(i){return document.getElementById(i)};
-  var rows=[],depots=[],depot="",url="",user="",pass="",current=-1,busy=false,amend=null,ownK=-1,counts={},zonesInfo={},zone="",curCounts=null,zoneList=[],zoneUsers=[],openCounts=[true,true,true];
-  var C={fam:0,des:1,lot:2,code:3,bar:4,ref:5,ref2:6};
-
-  function norm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
-  function txt(v){return v==null?"":String(v)}
-  function show(id,on){$(id).classList[on?"remove":"add"]("hidden")}
-  function say(id,t,cls){var e=$(id);e.textContent=t;e.className="msg "+(cls||"")}
-
-  // Même logique que le service (le service reste l'autorité)
-  function diff(o){return Math.round((o.c[0]-o.c[1])*1e6)/1e6}
-  function stage(o){
-    if(o.c[0]==="")return 1;
-    if(o.c[1]==="")return 2;
-    if(o.c[2]!=="")return 0;
-    return diff(o)===0?0:3;
-  }
-  function label(o){var s=stage(o);return s===1?"Non compté":s===2?"Comptage 1 fait":s===3?"Écart : comptage 3 requis":"Terminé"}
-
-  // ---- Appel du service Google ----
-  async function call(action,extra){
-    var body=Object.assign({action:action,user:user,pass:pass},extra||{});
-    var r=await fetch(url,{method:"POST",body:JSON.stringify(body)});   // pas d'en-tête : évite la pré-requête CORS
-    var res=await r.json();
-    if(res&&res.ok===false&&/^Action inconnue/.test(res.error||""))
-      res.error="Le script Google n’est pas à jour (action « "+action+" » inconnue). Collez le dernier Code.gs dans Apps Script, puis Déployer → Gérer les déploiements → Nouvelle version.";
-    return res;
-  }
-  function netErr(err){return "Connexion au service impossible ("+err.message+"). Vérifiez le lien et la connexion Internet."}
-
-  // Lien intégré au fichier (DEFAULT_URL) : enregistré automatiquement sur l'appareil à la première ouverture,
-  // et remplacé si un nouveau fichier apporte un autre lien. Sinon le lien enregistré (modifié par admin) est conservé.
-  try{
-    var saved=localStorage.getItem("inv_url"),seen=localStorage.getItem("inv_default_seen");
-    if(DEFAULT_URL&&DEFAULT_URL!==seen){localStorage.setItem("inv_url",DEFAULT_URL);localStorage.setItem("inv_default_seen",DEFAULT_URL);saved=DEFAULT_URL}
-    $("url").value=saved||DEFAULT_URL;
-  }catch(e){$("url").value=DEFAULT_URL}
-
-  // Le lien est lu dans DEFAULT_URL ou dans la mémoire du poste. Le champ n'apparaît à la connexion
-  // que si aucun lien n'est encore configuré ; ensuite il est réservé à « admin », après la connexion.
-  if(!$("url").value)show("url-box",true);
-
-  // Liste déroulante des utilisateurs : chargée depuis le service ; champ texte en secours
-  var listOK=false;
-  function curUser(){return (listOK?$("u"):$("u2")).value.trim()}
-  function useText(){listOK=false;show("u",false);show("u2",true)}
-  async function loadUsers(){
-    var u=$("url").value.trim(),sel=$("u"),note=$("u-note");
-    note.textContent="";
-    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){useText();note.textContent="Lien du service non configuré : saisissez votre nom d’utilisateur.";return}
-    sel.innerHTML='<option value="">Chargement…</option>';
-    try{
-      var res=await (await fetch(u,{method:"POST",body:JSON.stringify({action:"users"})})).json();
-      if(!res.ok||!res.users){
-        useText();
-        note.textContent="Liste indisponible : le script Google n’est pas à jour (réponse : "+(res.error||"inconnue")+"). Collez le dernier Code.gs, puis Déployer → Gérer les déploiements → Nouvelle version. En attendant, saisissez votre nom.";
-        return}
-      sel.innerHTML="";
-      var first=document.createElement("option");first.value="";first.textContent="— Choisir un utilisateur —";sel.appendChild(first);
-      res.users.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o)});
-      listOK=true;show("u",true);show("u2",false);
-      if(!res.users.length)note.textContent="La feuille « Utilisateurs » ne contient aucun nom.";
-    }catch(e){useText();note.textContent="Liste indisponible : connexion au service impossible ("+e.message+"). Vérifiez le lien et la connexion Internet."}
-  }
-  $("b-ulist").addEventListener("click",loadUsers);
-  $("url").addEventListener("change",loadUsers);
-  loadUsers();
-
-  // ---- Connexion ----
-  async function login(){
-    if(busy)return;
-    url=$("url").value.trim();user=curUser();pass=$("p").value;
-    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){
-      say("m-login",!$("url-box").classList.contains("hidden")?"Le lien doit commencer par https://script.google.com/ et finir par /exec.":"Le service n’est pas configuré sur ce poste : contactez l’administrateur.","err");return}
-    if(!user){say("m-login","Entrez votre nom d’utilisateur.","err");return}
-    busy=true;$("b-login").disabled=true;say("m-login","Connexion et chargement des produits…","");
-    try{
-      var res=await call("depots");
-      if(!res.ok){say("m-login",res.error||"Erreur du service.","err");return}
-      try{localStorage.setItem("inv_url",url)}catch(e){}
-      user=res.user;depots=res.depots;counts=(res.counts&&typeof res.counts==="object"&&!Array.isArray(res.counts))?res.counts:{};zonesInfo=(res.zones&&typeof res.zones==="object")?res.zones:{};
-      show("url-box",false);$("url2").value=url;say("m-url","");
-      show("admin-box",norm(user)==="admin");renderUserDepots();
-      var isAdm=norm(user)==="admin";
-      show("b-dash",isAdm);show("b-dash2",isAdm);show("b-zones",isAdm);show("b-zones2",isAdm);
-      if(isAdm){loadAdminUsers();loadZones()}
-      $("p").value="";say("m-login","","");
-      busy=false;showDepots(true);   // busy doit être libéré avant, sinon openDepot() sort aussitôt (cas d'un seul dépôt)
-    }catch(err){say("m-login",netErr(err),"err")}
-    finally{busy=false;$("b-login").disabled=false}
-  }
-  $("b-login").addEventListener("click",login);
-  $("p").addEventListener("keydown",function(e){if(e.key==="Enter")login()});
-  ["u","u2"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")$("p").focus()})});
-  function logout(){
-    user="";pass="";rows=[];depot="";zone="";show("s-zone",false);show("b-zone",false);show("b-zones",false);show("b-zones2",false);show("s-app",false);show("s-depot",false);show("s-login",true);$("u").value="";$("u2").value="";show("admin-box",false);show("acct-box",false);show("dash-box",false);stopDash();show("b-dash",false);show("b-dash2",false);["pw0","pw1","pw2"].forEach(function(i){$(i).value=""});say("m-pw","");show("url-box",!$("url").value);loadUsers();(listOK?$("u"):$("u2")).focus();
-  }
-  $("b-out").addEventListener("click",logout);
-  $("b-out2").addEventListener("click",logout);
-  $("b-depot").addEventListener("click",function(){showDepots(false)});
-
-  $("b-saveurl").addEventListener("click",async function(){
-    var n=$("url2").value.trim();
-    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(n)){say("m-url","Le lien doit commencer par https://script.google.com/ et finir par /exec.","err");return}
-    if(busy)return;
-    busy=true;say("m-url","Vérification du lien…","");
-    var old=url;url=n;
-    try{
-      var res=await call("depots");
-      if(!res.ok){url=old;say("m-url",res.error||"Le service a refusé la connexion.","err");return}
-      try{localStorage.setItem("inv_url",n)}catch(e){}
-      $("url").value=n;
-      var ver="";
-      try{var g=await (await fetch(n)).json();ver=g&&g.version?" Version du script : "+g.version+".":" Attention : ce lien répond avec une ancienne version du script (sans numéro de version) : collez le dernier Code.gs et déployez-le."}catch(e){}
-      say("m-url","Lien vérifié et enregistré sur ce poste."+ver,ver.indexOf("Attention")>=0?"err":"ok");
-    }catch(err){url=old;say("m-url",netErr(err),"err")}
-    finally{busy=false}
-  });
-
-  // ---- Administration : page avec le lien intégré ----
-  $("b-export").addEventListener("click",function(){
-    var u=($("url2").value.trim()||url);
-    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)||/["'\\<>\s]/.test(u)){say("m-url","Lien invalide : impossible d’intégrer ce lien.","err");return}
-    var html=SRC.replace(/var DEFAULT_URL="[^"]*";/,'var DEFAULT_URL="'+u+'";');
-    var a=document.createElement("a");
-    a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
-    a.download="inventaire.html";document.body.appendChild(a);a.click();a.remove();
-    say("m-url","Fichier « inventaire.html » téléchargé avec le lien intégré.","ok");
-  });
-
-  // ---- Changement de mot de passe ----
-  function togglePass(){
-    var hid=$("acct-box").classList.contains("hidden");
-    show("acct-box",hid);
-    if(hid){say("m-pw","");$("pw0").focus();$("acct-box").scrollIntoView({block:"nearest"})}
-  }
-  $("b-pass").addEventListener("click",togglePass);
-  $("b-pass2").addEventListener("click",togglePass);
-  $("b-closepw").addEventListener("click",function(){show("acct-box",false)});
-  async function changePass(){
-    if(busy)return;
-    var o=$("pw0").value,n=$("pw1").value,c=$("pw2").value;
-    if(!o||!n||!c){say("m-pw","Remplissez les trois champs.","err");return}
-    if(n.trim().length<4){say("m-pw","Le nouveau mot de passe doit contenir au moins 4 caractères.","err");return}
-    if(n!==c){say("m-pw","La confirmation ne correspond pas au nouveau mot de passe.","err");return}
-    if(n===o){say("m-pw","Le nouveau mot de passe doit être différent de l’ancien.","err");return}
-    busy=true;$("b-changepw").disabled=true;say("m-pw","Enregistrement dans Google Sheets…","");
-    try{
-      var res=await call("changepass",{oldpass:o,newpass:n});
-      if(!res.ok){say("m-pw",res.error||"Erreur du service.","err");return}
-      pass=n;   // la session continue avec le nouveau mot de passe
-      ["pw0","pw1","pw2"].forEach(function(i){$(i).value=""});
-      say("m-pw","Mot de passe modifié. Utilisez-le à votre prochaine connexion.","ok");
-    }catch(err){say("m-pw",netErr(err),"err")}
-    finally{busy=false;$("b-changepw").disabled=false}
-  }
-  $("b-changepw").addEventListener("click",changePass);
-  $("pw2").addEventListener("keydown",function(e){if(e.key==="Enter")changePass()});
-
-  // ---- Administration : ajout d'un utilisateur ----
-  // Cases à cocher des dépôts : selected = null (tous) ou liste de noms normalisés
-  function buildDepotChecks(box,idp,selected){
-    box.innerHTML="";
-    function line(id,text,checked){
-      var l=document.createElement("label");l.style.cssText="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0";
-      var c=document.createElement("input");c.type="checkbox";c.id=id;c.checked=checked;
-      l.appendChild(c);l.appendChild(document.createTextNode(text));box.appendChild(l);return c;
-    }
-    var all=line(idp+"-all","Tous les dépôts",selected===null),cs=[];
-    depots.forEach(function(d,i){
-      var c=line(idp+"-"+i,d,selected!==null&&selected.indexOf(norm(d))>=0);
-      c.disabled=selected===null;c.dataset.depot=d;cs.push(c);
-    });
-    all.addEventListener("change",function(){cs.forEach(function(c){c.disabled=all.checked;if(all.checked)c.checked=false})});
-  }
-  function renderUserDepots(){buildDepotChecks($("nd"),"nd",null);buildCountChecks($("nc"),"nc",null)}
-  // Cases à cocher des comptages : selected = null (tous) ou tableau de numéros
-  function buildCountChecks(box,idp,selected){
-    box.innerHTML="";
-    function line(id,text,checked){
-      var l=document.createElement("label");l.style.cssText="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0";
-      var c=document.createElement("input");c.type="checkbox";c.id=id;c.checked=checked;
-      l.appendChild(c);l.appendChild(document.createTextNode(text));box.appendChild(l);return c;
-    }
-    var all=line(idp+"-all","Tous les comptages (1, 2 et 3)",selected===null),cs=[];
-    [1,2,3].forEach(function(k){
-      var c=line(idp+"-"+k,"Comptage "+k,selected!==null&&selected.indexOf(k)>=0);
-      c.disabled=selected===null;c.dataset.count=k;cs.push(c);
-    });
-    all.addEventListener("change",function(){cs.forEach(function(c){c.disabled=all.checked;if(all.checked)c.checked=false})});
-  }
-  function readCounts(box,idp){
-    if($(idp+"-all").checked)return "*";
-    return [].slice.call(box.querySelectorAll("input[data-count]")).filter(function(c){return c.checked}).map(function(c){return c.dataset.count}).join("; ");
-  }
-  // Dépôts auxquels un compte a accès (u.depots = "*" ou liste séparée par ;)
-  function accessibleDepots(u){
-    if(u.depots==="*")return depots.slice();
-    var l=u.depots.split(/[;,]/).map(norm).filter(Boolean);
-    return depots.filter(function(d){return l.indexOf(norm(d))>=0});
-  }
-  function countsSummary(u){
-    var m=u.counts||{},full=true,parts=accessibleDepots(u).map(function(d){
-      var a=m[d]||[1,2,3];if(a.length<3)full=false;
-      return d+" : "+(a.length?a.map(function(x){return "C"+x}).join(" "):"aucun")});
-    return full?"Tous":parts.join(" ; ")}
-
-  // ---- Administration : tableau de bord ----
-  var dash=null,dashTimer=null;
-  function pc(v){return v==null?"—":(Math.round(v*1000)/10).toLocaleString("fr-FR")+" %"}
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-  function barRow(label,bars){
-    var r=el("div","brow");r.appendChild(el("div","blab",label));
-    var box=el("div");
-    bars.forEach(function(b){
-      var line=el("div","bline"),t=el("div","btrack"),f=el("div","bfill "+b.cls);
-      f.style.width=Math.min(100,Math.round((b.v||0)*1000)/10)+"%";t.appendChild(f);
-      line.appendChild(t);line.appendChild(el("span","bval",b.text));box.appendChild(line);
-    });
-    r.appendChild(box);return r;
-  }
-  function donut(parts){
-    var tot=parts.reduce(function(a,p){return a+p.v},0),C=2*Math.PI*40,acc=0;
-    var s='<svg viewBox="0 0 100 100" width="170" height="170" role="img" aria-label="État global des produits"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="16"/>';
-    if(tot>0)parts.forEach(function(p){
-      var len=p.v/tot*C;if(len<=0)return;
-      s+='<circle cx="50" cy="50" r="40" fill="none" stroke="var(--'+p.c+')" stroke-width="16" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 50 50)"/>';acc+=len;
-    });
-    return s+'<text x="50" y="54" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">'+(tot?Math.round(parts[3].v/tot*100):0)+'%</text></svg>';
-  }
-  function fillTable(thId,tbId,heads,rows){
-    var th=$(thId),tb=$(tbId);th.innerHTML="";tb.innerHTML="";
-    heads.forEach(function(h){th.appendChild(el("th",null,h))});
-    rows.forEach(function(r,i){
-      var tr=document.createElement("tr");
-      r.forEach(function(v){tr.appendChild(el("td",null,v))});
-      if(r[0]==="TOTAL")tr.style.fontWeight="700";
-      tb.appendChild(tr);
-    });
-  }
-  var DH=["Dépôt","Produits","Comptage 1","% C1","Comptage 2","% C2","C3 requis","C3 faits","% C3","Terminés","% Terminés","Comparés","Écarts","% Erreur","Écart cumulé"];
-  var UH=["Utilisateur","Comptage 1","Comptage 2","Comptage 3","Vérifiables","Erreurs","% Erreur","En attente"];
-  function depotLine(x,name){return [name,x.n,x.c1,pc(x.p1),x.c2,pc(x.p2),x.need3,x.c3,pc(x.p3),x.done,pc(x.pd),x.compared,x.errors,pc(x.pe),x.absdiff]}
-  var ZH=["Dépôt","Zone","Lignes C1","Lignes C2","% C2","C3 requis","C3 faits","% C3","Terminés","% Terminés","Comparés","Écarts","% Erreur","Écart cumulé"];
-  function zoneLine(x){return [x.depot,x.zone,x.c1,x.c2,pc(x.p2),x.need3,x.c3,pc(x.p3),x.done,pc(x.pd),x.compared,x.errors,pc(x.pe),x.absdiff]}
-  function userLine(u){return [u.name,u.c1,u.c2,u.c3,u.verif,u.err,pc(u.pe),u.pend]}
-  function renderDash(){
-    var d=dash;if(!d)return;var t=d.total;
-    $("d-upd").textContent="Calculé le "+d.updated+" · enregistré dans la feuille « TB » et mis à jour à chaque comptage.";
-    var k=[["Produits",t.n],["Terminés",pc(t.pd)],["Comptage 1",pc(t.p1)],["Comptage 2",pc(t.p2)],["Comptage 3",t.need3?pc(t.p3):"—"],["% d’erreur",pc(t.pe)],["Écarts à départager",t.need3-t.c3]];
-    var kb=$("d-kpi");kb.innerHTML="";
-    k.forEach(function(x){var c=el("div","kpi");c.appendChild(el("span",null,x[0]));c.appendChild(el("b",null,String(x[1])));kb.appendChild(c)});
-    var parts=[{v:t.nc,c:"c4",l:"Non comptés"},{v:t.c1-t.c2,c:"c1",l:"Comptage 1 fait (attente comptage 2)"},{v:t.need3-t.c3,c:"c3",l:"Écart (comptage 3 requis)"},{v:t.done,c:"c2",l:"Terminés"}];
-    $("d-donut").innerHTML=donut(parts);
-    var lg=$("d-legend");lg.innerHTML="";
-    parts.forEach(function(p){var s=el("span");var i=el("i");i.style.background="var(--"+p.c+")";s.appendChild(i);s.appendChild(document.createTextNode(p.l+" : "+p.v));lg.appendChild(s)});
-    var P=$("d-prog");P.innerHTML="";
-    d.depots.forEach(function(x){P.appendChild(barRow(x.depot,[
-      {v:x.p1,cls:"f1",text:x.den1?"C1 "+pc(x.p1)+" ("+x.c1+"/"+x.den1+")":"C1 : "+x.c1+" lignes (zones)"},
-      {v:x.p2,cls:"f2",text:"C2 "+pc(x.p2)+" ("+x.c2+"/"+x.den2+")"},
-      {v:x.p3,cls:"f3",text:"C3 "+pc(x.p3)+" ("+x.c3+"/"+x.need3+")"}]))});
-    var E=$("d-errdep");E.innerHTML="";
-    d.depots.forEach(function(x){E.appendChild(barRow(x.depot,[{v:x.pe,cls:"fe",text:pc(x.pe)+" ("+x.errors+"/"+x.compared+")"}]))});
-    var EU=$("d-erruser");EU.innerHTML="";
-    if(!d.users.length)EU.appendChild(el("p","stat","Aucun comptage pour le moment."));
-    d.users.forEach(function(u){EU.appendChild(barRow(u.name,[{v:u.pe,cls:"fe",text:pc(u.pe)+" ("+u.err+"/"+u.verif+(u.pend?", "+u.pend+" en attente":"")+")"}]))});
-    fillTable("d-th1","d-tb1",DH,d.depots.map(function(x){return depotLine(x,x.depot)}).concat([depotLine(t,"TOTAL")]));
-    var PZ=$("d-progz"),zs=d.zones||[];PZ.innerHTML="";
-    if(!zs.length)PZ.appendChild(el("p","stat","Aucune zone n’est définie."));
-    zs.forEach(function(x){PZ.appendChild(barRow(x.depot+" › "+x.zone,[
-      {v:x.p2,cls:"f2",text:"C2 "+pc(x.p2)+" ("+x.c2+"/"+x.c1+")"},
-      {v:x.p3,cls:"f3",text:"C3 "+pc(x.p3)+" ("+x.c3+"/"+x.need3+")"},
-      {v:x.pd,cls:"f1",text:"Terminés "+pc(x.pd)+" ("+x.done+"/"+x.c1+")"}]))});
-    fillTable("d-th3","d-tb3",ZH,zs.map(zoneLine));
-    fillTable("d-th2","d-tb2",UH,d.users.map(userLine));
-  }
-  async function loadDash(fast){
-    if(!fast)say("m-dash","Recalcul des statistiques de tous les dépôts…","");
-    try{
-      var res=await call("dashboard",{fast:!!fast});
-      if(!res.ok){say("m-dash",res.error||"Erreur du service.","err");return}
-      dash=res.dash;renderDash();
-      say("m-dash",fast?"":"Statistiques recalculées et enregistrées dans la feuille « TB ».",fast?"":"ok");
-    }catch(err){say("m-dash",netErr(err),"err")}
-  }
-  function stopDash(){if(dashTimer){clearInterval(dashTimer);dashTimer=null}$("d-auto").checked=false}
-  function toggleDash(){
-    var hid=$("dash-box").classList.contains("hidden");
-    show("dash-box",hid);
-    if(hid){loadDash(true);$("dash-box").scrollIntoView({block:"nearest"})}else stopDash();
-  }
-  $("b-dash").addEventListener("click",toggleDash);
-  $("b-dash2").addEventListener("click",toggleDash);
-  $("d-close").addEventListener("click",function(){show("dash-box",false);stopDash()});
-  $("d-refresh").addEventListener("click",function(){loadDash(false)});
-  $("d-auto").addEventListener("change",function(){
-    if(dashTimer){clearInterval(dashTimer);dashTimer=null}
-    if($("d-auto").checked)dashTimer=setInterval(function(){loadDash(true)},60000);
-  });
-  $("d-tb").addEventListener("click",function(){if(dash&&dash.url)window.open(dash.url,"_blank","noopener");else say("m-dash","Actualisez d’abord le tableau de bord.","err")});
-  $("d-csv").addEventListener("click",function(){
-    if(!dash){say("m-dash","Aucune donnée à exporter.","err");return}
-    var rows=[DH].concat(dash.depots.map(function(x){return depotLine(x,x.depot)}),[depotLine(dash.total,"TOTAL")],[[]],[UH],dash.users.map(userLine),[[]],[ZH],(dash.zones||[]).map(zoneLine));
-    var txt="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n");
-    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));
-    a.download="tableau_de_bord_inventaire.csv";document.body.appendChild(a);a.click();a.remove();
-  });
-
-  // ---- Administration : zones et affectation des utilisateurs ----
-  // Cases à cocher génériques : selected = null (tous) ou liste de noms normalisés
-  function buildChecks(box,idp,items,selected,allLabel){
-    box.innerHTML="";
-    function line(id,text,checked){
-      var l=document.createElement("label");l.style.cssText="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0";
-      var c=document.createElement("input");c.type="checkbox";c.id=id;c.checked=checked;
-      l.appendChild(c);l.appendChild(document.createTextNode(text));box.appendChild(l);return c;
-    }
-    var all=line(idp+"-all",allLabel,selected===null),cs=[];
-    items.forEach(function(d,i){
-      var c=line(idp+"-"+i,d,selected!==null&&selected.indexOf(norm(d))>=0);
-      c.disabled=selected===null;c.dataset.depot=d;cs.push(c);
-    });
-    all.addEventListener("change",function(){cs.forEach(function(c){c.disabled=all.checked;if(all.checked)c.checked=false})});
-  }
-  function readChecks(box,idp){
-    if($(idp+"-all").checked)return "*";
-    return [].slice.call(box.querySelectorAll("input[data-depot]")).filter(function(c){return c.checked}).map(function(c){return c.dataset.depot}).join("; ");
-  }
-  function goZones(){
-    var ab=$("admin-box");show("admin-box",true);ab.open=true;loadZones();loadOpen();
-    $("zones-sec").scrollIntoView({block:"start"});
-  }
-  $("b-zones").addEventListener("click",goZones);
-  $("b-zones2").addEventListener("click",goZones);
-  async function loadZones(){
-    try{
-      var res=await call("listzones");
-      if(!res.ok){say("m-zl",res.error||"Erreur du service.","err");return}
-      zoneList=res.zones;zoneUsers=res.users;
-      var sel=$("zn-depot"),keep=sel.value;sel.innerHTML="";
-      res.depots.forEach(function(d){var o=document.createElement("option");o.value=d;o.textContent=d;sel.appendChild(o)});
-      if(keep)sel.value=keep;
-      var body=$("zl-body");body.innerHTML="";
-      zoneList.forEach(function(z){
-        var tr=document.createElement("tr");
-        [z.depot,z.zone].concat(z.c.map(function(c){return c==="*"||c===""?"Tous":c})).forEach(function(v){
-          var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
-        var td=document.createElement("td"),b=document.createElement("button");
-        b.className="sec";b.style.padding="6px 12px";b.textContent="Affecter les utilisateurs";
-        b.addEventListener("click",function(){openZoneEditor(z)});td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
-      });
-      say("m-zl",zoneList.length+" zone(s).","");
-    }catch(err){say("m-zl",netErr(err),"err")}
-  }
-  // ---- Administration : ouverture / fermeture des comptages ----
-  async function loadOpen(){
-    try{
-      var res=await call("listopen");
-      if(!res.ok){say("m-op",res.error||"Erreur du service.","err");return}
-      var body=$("op-body");body.innerHTML="";
-      res.targets.forEach(function(t){
-        var tr=document.createElement("tr");
-        [t.depot,t.zone||"—"].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
-        [1,2,3].forEach(function(k){
-          var td=document.createElement("td"),b=document.createElement("button"),on=t.open[k-1];
-          b.className=on?"":"sec";b.style.padding="6px 12px";b.textContent=on?"Ouvert ✓":"Fermé ✗";
-          b.title=on?"Cliquer pour fermer":"Cliquer pour ouvrir";
-          b.addEventListener("click",async function(){
-            b.disabled=true;say("m-op","Enregistrement…","");
-            try{
-              var r=await call("setopen",{depot:t.depot,zone:t.zone,k:k,open:!on});
-              if(!r.ok){say("m-op",r.error||"Erreur du service.","err");b.disabled=false;return}
-              await loadOpen();
-              say("m-op","Comptage "+k+" "+(!on?"ouvert":"fermé")+" : "+t.depot+(t.zone?" › "+t.zone:"")+".","ok");
-            }catch(err){say("m-op",netErr(err),"err");b.disabled=false}
-          });
-          td.appendChild(b);tr.appendChild(td);
-        });
-        body.appendChild(tr);
-      });
-      say("m-op",res.targets.length+" dépôt(s) / zone(s).","");
-    }catch(err){say("m-op",netErr(err),"err")}
-  }
-  $("b-op").addEventListener("click",loadOpen);
-  async function addZone(){
-    if(busy)return;
-    var d=$("zn-depot").value,n=$("zn-name").value.trim();
-    if(!d){say("m-zone","Aucun dépôt disponible.","err");return}
-    if(!n){say("m-zone","Indiquez le nom de la zone.","err");return}
-    if(/[;,\[\]*?:\/\\|]/.test(n)){say("m-zone","Le nom ne doit pas contenir ; , * ? : / \\ | [ ]","err");return}
-    busy=true;$("b-addzone").disabled=true;say("m-zone","Création de la zone et de sa feuille…","");
-    try{
-      var res=await call("addzone",{depot:d,name:n});
-      if(!res.ok){say("m-zone",res.error||"Erreur du service.","err");return}
-      var r2=await call("depots");
-      if(r2.ok){depots=r2.depots;zonesInfo=r2.zones||{}}
-      $("zn-name").value="";await loadZones();
-      if(!$("s-depot").classList.contains("hidden"))showDepots(false);
-      say("m-zone","Zone « "+res.zone+" » créée dans le dépôt « "+res.depot+" ». Utilisez « Affecter les utilisateurs » pour choisir qui fait quel comptage.","ok");
-    }catch(err){say("m-zone",netErr(err),"err")}
-    finally{busy=false;$("b-addzone").disabled=false}
-  }
-  $("b-addzone").addEventListener("click",addZone);
-  $("zn-name").addEventListener("keydown",function(e){if(e.key==="Enter")addZone()});
-  $("b-zl").addEventListener("click",loadZones);
-  var editingZone=null;
-  function openZoneEditor(z){
-    editingZone=z;
-    $("ze-title").textContent="Affectation des utilisateurs : "+z.depot+" › "+z.zone;
-    [1,2,3].forEach(function(k){
-      var c=z.c[k-1];
-      buildChecks($("ze-"+k),"ze"+k,zoneUsers,(c==="*"||c==="")?null:c.split(/[;,]/).map(norm).filter(Boolean),"Tous les utilisateurs");
-    });
-    say("m-ze","","");show("zone-editor",true);$("zone-editor").scrollIntoView({block:"nearest"});
-  }
-  $("b-ze-cancel").addEventListener("click",function(){show("zone-editor",false)});
-  $("b-ze-save").addEventListener("click",async function(){
-    var v=[1,2,3].map(function(k){return readChecks($("ze-"+k),"ze"+k)}),seen={};
-    for(var k=0;k<3;k++){
-      if(!v[k]){say("m-ze","Comptage "+(k+1)+" : cochez au moins un utilisateur, ou « Tous les utilisateurs ».","err");return}
-      if(v[k]==="*"||k===2)continue;   // le comptage 3 peut être confié à n’importe qui
-      var names=v[k].split("; ");
-      for(var j=0;j<names.length;j++){
-        if(seen[names[j]]&&seen[names[j]]!==k+1){say("m-ze","« "+names[j]+" » est affecté aux comptages 1 et 2 de cette zone : un utilisateur ne peut pas faire à la fois le comptage 1 et le comptage 2.","err");return}
-        seen[names[j]]=k+1;
-      }
-    }
-    $("b-ze-save").disabled=true;say("m-ze","Enregistrement…","");
-    try{
-      var res=await call("setzone",{depot:editingZone.depot,zone:editingZone.zone,c1:v[0],c2:v[1],c3:v[2]});
-      if(!res.ok){say("m-ze",res.error||"Erreur du service.","err");return}
-      show("zone-editor",false);await loadZones();
-      say("m-zl","Affectation de la zone « "+res.zone+" » enregistrée.","ok");
-    }catch(err){say("m-ze",netErr(err),"err")}
-    finally{$("b-ze-save").disabled=false}
-  });
-
-  // ---- Administration : créer un dépôt ----
-  async function addDepot(){
-    if(busy)return;
-    var n=$("dn-name").value.trim();
-    if(!n){say("m-dep","Indiquez le nom du dépôt.","err");return}
-    if(/[;,\[\]*?:\/\\]/.test(n)){say("m-dep","Le nom ne doit pas contenir ; , * ? : / \\ [ ]","err");return}
-    busy=true;$("b-adddepot").disabled=true;say("m-dep","Création de la feuille du dépôt…","");
-    try{
-      var res=await call("adddepot",{name:n});
-      if(!res.ok){say("m-dep",res.error||"Erreur du service.","err");return}
-      var r2=await call("depots");
-      if(r2.ok){depots=r2.depots;zonesInfo=r2.zones||{}}
-      $("dn-name").value="";renderUserDepots();
-      if(!$("s-depot").classList.contains("hidden"))showDepots(false);
-      say("m-dep","Dépôt « "+res.name+" » créé : sa feuille est prête (copie de « Liste »). Les utilisateurs avec « Tous les dépôts » y ont accès ; pour les autres, utilisez le bouton « Dépôts ».","ok");
-    }catch(err){say("m-dep",netErr(err),"err")}
-    finally{busy=false;$("b-adddepot").disabled=false}
-  }
-  $("b-adddepot").addEventListener("click",addDepot);
-  $("dn-name").addEventListener("keydown",function(e){if(e.key==="Enter")addDepot()});
-
-  // ---- Administration : modifier les dépôts d'un utilisateur ----
-  var editingUser="";
-  function openDepEditor(u){
-    editingUser=u.name;
-    $("de-title").textContent="Dépôts de « "+u.name+" »";
-    buildDepotChecks($("de-list"),"de",u.depots==="*"?null:u.depots.split(/[;,]/).map(norm).filter(Boolean));
-    say("m-de","","");show("cnt-editor",false);show("dep-editor",true);$("dep-editor").scrollIntoView({block:"nearest"});
-  }
-  $("b-de-cancel").addEventListener("click",function(){show("dep-editor",false)});
-  $("b-de-save").addEventListener("click",async function(){
-    var all=$("de-all").checked;
-    var sel=[].slice.call($("de-list").querySelectorAll("input[data-depot]")).filter(function(c){return c.checked}).map(function(c){return c.dataset.depot});
-    if(!all&&!sel.length){say("m-de","Cochez au moins un dépôt, ou « Tous les dépôts ».","err");return}
-    $("b-de-save").disabled=true;say("m-de","Enregistrement…","");
-    try{
-      var res=await call("setdepots",{name:editingUser,depots:all?"*":sel.join("; ")});
-      if(!res.ok){say("m-de",res.error||"Erreur du service.","err");return}
-      show("dep-editor",false);
-      await loadAdminUsers();
-      say("m-au","Dépôts de « "+res.name+" » mis à jour : "+(res.depots==="*"?"tous les dépôts":res.depots)+".","ok");
-    }catch(err){say("m-de",netErr(err),"err")}
-    finally{$("b-de-save").disabled=false}
-  });
-
-  // ---- Administration : activer les comptages d'un utilisateur, dépôt par dépôt ----
-  function openCntEditor(u){
-    editingUser=u.name;
-    $("ce-title").textContent="Comptages de « "+u.name+" » par dépôt";
-    var box=$("ce-list"),ds=accessibleDepots(u),m=u.counts||{};
-    box.innerHTML="";
-    if(!ds.length){box.textContent="Aucun dépôt n’est attribué à cet utilisateur."}
-    else{
-      var t=document.createElement("table"),h=t.createTHead().insertRow();
-      ["Dépôt","Comptage 1","Comptage 2","Comptage 3"].forEach(function(x){var th=document.createElement("th");th.textContent=x;h.appendChild(th)});
-      var tb=t.createTBody();
-      ds.forEach(function(d){
-        var r=tb.insertRow(),td=r.insertCell();td.textContent=d;
-        var a=m[d]||[1,2,3];
-        [1,2,3].forEach(function(k){
-          var c=r.insertCell(),i=document.createElement("input");
-          i.type="checkbox";i.checked=a.indexOf(k)>=0;i.dataset.depot=d;i.dataset.count=k;
-          i.setAttribute("aria-label",d+" – comptage "+k);c.appendChild(i);
-        });
-      });
-      box.appendChild(t);
-    }
-    say("m-ce","","");show("dep-editor",false);show("cnt-editor",true);$("cnt-editor").scrollIntoView({block:"nearest"});
-  }
-  $("b-ce-cancel").addEventListener("click",function(){show("cnt-editor",false)});
-  $("b-ce-save").addEventListener("click",async function(){
-    var map={};
-    [].slice.call($("ce-list").querySelectorAll("input[data-depot]")).forEach(function(c){
-      var d=c.dataset.depot;if(!map[d])map[d]=[];if(c.checked)map[d].push(Number(c.dataset.count));
-    });
-    if(!Object.keys(map).length){say("m-ce","Aucun dépôt à configurer.","err");return}
-    $("b-ce-save").disabled=true;say("m-ce","Enregistrement…","");
-    try{
-      var res=await call("setcounts",{name:editingUser,counts:map});
-      if(!res.ok){say("m-ce",res.error||"Erreur du service.","err");return}
-      show("cnt-editor",false);
-      await loadAdminUsers();
-      say("m-au","Comptages de « "+res.name+" » mis à jour.","ok");
-    }catch(err){say("m-ce",netErr(err),"err")}
-    finally{$("b-ce-save").disabled=false}
-  });
-
-  async function addUser(){
-    if(busy)return;
-    var n=$("nu").value.trim(),p=$("np").value.trim(),all=$("nd-all").checked;
-    var sel=[].slice.call($("nd").querySelectorAll("input[data-depot]")).filter(function(c){return c.checked}).map(function(c){return c.dataset.depot});
-    if(!n||!p){say("m-user","Le nom et le mot de passe sont obligatoires.","err");return}
-    if(!all&&!sel.length){say("m-user","Cochez au moins un dépôt, ou « Tous les dépôts ».","err");return}
-    var cnt=readCounts($("nc"),"nc");
-    if(!cnt){say("m-user","Cochez au moins un comptage, ou « Tous les comptages ».","err");return}
-    var cntMap="*";
-    if(cnt!=="*"){cntMap={};var arr=cnt.split("; ").map(Number);depots.forEach(function(d){cntMap[d]=arr})}
-    busy=true;$("b-adduser").disabled=true;say("m-user","Ajout dans Google Sheets…","");
-    try{
-      var res=await call("adduser",{name:n,password:p,depots:all?"*":sel.join("; "),counts:cntMap});
-      if(!res.ok){say("m-user",res.error||"Erreur du service.","err");return}
-      say("m-user","Utilisateur « "+res.name+" » ajouté ("+(res.depots==="*"?"tous les dépôts":res.depots)+" ; comptages : "+(cnt==="*"?"tous":cnt)+").","ok");
-      $("nu").value="";$("np").value="";renderUserDepots();loadAdminUsers();
-    }catch(err){say("m-user",netErr(err),"err")}
-    finally{busy=false;$("b-adduser").disabled=false}
-  }
-  $("b-adduser").addEventListener("click",addUser);
-
-  // ---- Administration : bloquer / débloquer un compte ----
-  async function loadAdminUsers(){
-    var body=$("au-body");
-    try{
-      var res=await call("listusers");
-      if(!res.ok){say("m-au",res.error||"Erreur du service.","err");return}
-      body.innerHTML="";
-      res.users.forEach(function(u){
-        var tr=document.createElement("tr"),isAdm=norm(u.name)==="admin";
-        [u.name,u.depots==="*"?"Tous":u.depots,countsSummary(u),u.blocked?"Bloqué":"Actif"].forEach(function(v,k){
-          var td=document.createElement("td");td.textContent=v;
-          if(k===3)td.style.color=u.blocked?"var(--warn)":"var(--ok)";tr.appendChild(td)});
-        var td=document.createElement("td");
-        if(!isAdm){
-          var d=document.createElement("button");d.className="sec";d.style.cssText="padding:6px 12px;margin-right:6px";d.textContent="Dépôts";
-          d.addEventListener("click",function(){openDepEditor(u)});td.appendChild(d);
-          var cb=document.createElement("button");cb.className="sec";cb.style.cssText="padding:6px 12px;margin-right:6px";cb.textContent="Comptages";
-          cb.addEventListener("click",function(){openCntEditor(u)});td.appendChild(cb);
-          var b=document.createElement("button");b.className="sec";b.style.padding="6px 12px";
-          b.textContent=u.blocked?"Débloquer":"Bloquer";
-          b.addEventListener("click",function(){setBlocked(u.name,!u.blocked,b)});
-          td.appendChild(b);
-        }
-        tr.appendChild(td);body.appendChild(tr);
-      });
-      say("m-au",res.users.length+" compte(s).","");
-    }catch(err){say("m-au",netErr(err),"err")}
-  }
-  async function setBlocked(name,blocked,btn){
-    if(blocked&&!confirm("Bloquer l’utilisateur « "+name+" » ? Il ne pourra plus se connecter."))return;
-    btn.disabled=true;say("m-au","Enregistrement…","");
-    try{
-      var res=await call("setblocked",{name:name,blocked:blocked});
-      if(!res.ok){say("m-au",res.error||"Erreur du service.","err");btn.disabled=false;return}
-      await loadAdminUsers();
-      say("m-au","Utilisateur « "+res.name+" » "+(res.blocked?"bloqué.":"débloqué."),"ok");
-    }catch(err){say("m-au",netErr(err),"err");btn.disabled=false}
-  }
-  $("b-au").addEventListener("click",loadAdminUsers);
-
-  function syncMsg(res){
-    var m=[];
-    if(res.added)m.push(res.added+" nouveau(x) produit(x) ajouté(s) depuis « Liste »");
-    if(res.updated)m.push(res.updated+" fiche(s) mise(s) à jour");
-    return m.length?m.join(", ")+".":"";
-  }
-
-  // ---- Choix du dépôt et de la zone ----
-  function showDepots(auto){
-    show("s-app",false);show("s-login",false);show("s-zone",false);show("s-depot",true);say("m-depot","","");
-    var box=$("depots");box.innerHTML="";
-    if(!depots.length){say("m-depot","Aucun dépôt ne vous est attribué : contactez l’administrateur.","err");return}
-    if(auto&&depots.length===1){pickDepot(depots[0],true);return}
-    depots.forEach(function(d){
-      var b=document.createElement("button");b.className="sec";b.textContent=d;
-      b.addEventListener("click",function(){pickDepot(d,false)});box.appendChild(b);
-    });
-  }
-  function zoneNames(d){return zonesInfo[d]?Object.keys(zonesInfo[d]):[]}
-  function pickDepot(d,auto){
-    var zs=zoneNames(d);
-    if(!zs.length){openDepot(d,"");return}
-    if(auto&&zs.length===1){openDepot(d,zs[0]);return}
-    showZones(d);
-  }
-  function showZones(d){
-    show("s-app",false);show("s-login",false);show("s-depot",false);show("s-zone",true);say("m-zone-pick","","");
-    $("z-title").textContent="Dépôt « "+d+" » : choisissez la zone";
-    var box=$("zones");box.innerHTML="";
-    zoneNames(d).forEach(function(z){
-      var a=zonesInfo[d][z],b=document.createElement("button");b.className="sec";
-      b.textContent=z+(a==="*"?"":" (comptage "+a.join(", ")+")");
-      b.addEventListener("click",function(){openDepot(d,z)});box.appendChild(b);
-    });
-  }
-  $("b-zone").addEventListener("click",function(){showZones(depot)});
-  $("b-zback").addEventListener("click",function(){showDepots(false)});
-  $("b-out3").addEventListener("click",logout);
-  async function openDepot(d,z){
-    if(busy)return;
-    z=z||"";
-    busy=true;
-    var what=(z?"la zone « "+z+" » du dépôt « "+d+" »":"le dépôt « "+d+" »");
-    say("m-depot","Chargement de "+what+"…","");say("m-zone-pick","Chargement de "+what+"…","");
-    try{
-      var res=await call("load",{depot:d,zone:z});
-      if(!res.ok){var er=res.error||"Erreur du service.";say("m-depot",er,"err");say("m-zone-pick",er,"err");return}
-      depot=d;zone=z;rows=res.rows;current=-1;openCounts=res.open||[true,true,true];
-      curCounts=z?zonesInfo[d][z]:(counts[d]||"*");
-      $("who").textContent="Utilisateur : "+user+" — Dépôt : "+depot+(zone?" — Zone : "+zone:"");
-      show("b-zone",zoneNames(d).length>1);
-      show("s-depot",false);show("s-zone",false);show("s-app",true);show("detail",false);
-      $("q").value="";$("tb").innerHTML="";show("listbox",false);say("m-search",syncMsg(res),"ok");
-      updateStat();$("q").focus();
-    }catch(err){var ne=netErr(err);say("m-depot",ne,"err");say("m-zone-pick",ne,"err")}
-    finally{busy=false}
-  }
-  $("b-refresh").addEventListener("click",async function(){
-    say("m-search","Actualisation…","");
-    try{
-      var res=await call("load",{depot:depot,zone:zone});
-      if(!res.ok){say("m-search",res.error||"Erreur du service.","err");return}
-      rows=res.rows;openCounts=res.open||openCounts;show("detail",false);current=-1;updateStat();
-      var sm=syncMsg(res);
-      if($("q").value)search();else say("m-search","Données actualisées."+(sm?" "+sm:""),"ok");
-    }catch(err){say("m-search",netErr(err),"err")}
-  });
-
-  function updateStat(){
-    var fin=0,rec=0;
-    rows.forEach(function(o){var s=stage(o);if(s===0)fin++;else if(s===3)rec++});
-    $("stat").textContent="— terminés : "+fin+" / "+rows.length+" · à recompter : "+rec;
-  }
-
-  // ---- Recherche ----
-  function render(res,emptyMsg){
-    $("tb").innerHTML="";
-    if(!res.length){show("listbox",false);say("m-search",emptyMsg,"err");return}
-    say("m-search",res.length+" résultat(s)"+(res.length>100?" (100 premiers affichés)":""),"");
-    show("listbox",true);
-    res.slice(0,100).forEach(function(i){
-      var o=rows[i],b=o.b,tr=document.createElement("tr");
-      tr.className="res";tr.tabIndex=0;
-      [b[C.fam],b[C.des],b[C.lot],b[C.code],b[C.bar],b[C.ref],b[C.ref2],label(o)].forEach(function(v,k){
-        var td=document.createElement("td");td.textContent=txt(v);if(k===1)td.className="des";tr.appendChild(td)});
-      tr.addEventListener("click",function(){pick(i)});
-      tr.addEventListener("keydown",function(e){if(e.key==="Enter")pick(i)});
-      $("tb").appendChild(tr);
-    });
-  }
-  function search(){
-    var q=norm($("q").value),res=[];
-    if(!q){$("tb").innerHTML="";show("listbox",false);say("m-search","");return res}
-    // Le code à barre est le code principal : une correspondance exacte est prioritaire
-    rows.forEach(function(o,i){if(norm(o.b[C.bar])===q)res.push(i)});
-    var exact=res.length>0;
-    if(!exact)rows.forEach(function(o,i){
-      var b=o.b;
-      if([b[C.code],b[C.bar],b[C.ref],b[C.ref2],b[C.des]].some(function(x){return norm(x).indexOf(q)!==-1}))res.push(i);
-    });
-    render(res,"Aucun produit trouvé.");
-    if(exact&&res.length>1)say("m-search","Ce produit existe en "+res.length+" couleurs : choisissez la couleur.","ok");
-    return res;
-  }
-  $("q").addEventListener("input",search);
-  $("q").addEventListener("keydown",function(e){
-    if(e.key!=="Enter")return;
-    var res=search();
-    if(res.length===1)pick(res[0]);
-    else if(res.length>1){var f=$("tb").querySelector("tr");if(f)f.focus()}
-  });
-  $("b-recount").addEventListener("click",function(){
-    var res=[];rows.forEach(function(o,i){if(stage(o)===3)res.push(i)});
-    $("q").value="";render(res,"Aucun produit à recompter pour le moment.");
-  });
-
-  // ---- Saisie d'un comptage ----
-  function pick(i){
-    current=i;var o=rows[i],b=o.b,s=stage(o);
-    var info=[["Famille",b[C.fam]],["Désignation",b[C.des]],["Couleur",txt(b[C.lot])||"—"],["Code",b[C.code]],["Code à barre",b[C.bar]],["Référence",b[C.ref]],["Reference",b[C.ref2]]];
-    $("info").innerHTML="";
-    info.forEach(function(x){var d=document.createElement("div"),sp=document.createElement("span"),bo=document.createElement("b");
-      sp.textContent=x[0];bo.textContent=txt(x[1])||"—";d.appendChild(sp);d.appendChild(bo);$("info").appendChild(d)});
-    $("inv").value="";amend=null;say("m-tot","");
-    var canEnter=true,msg="",cls="";
-    if(s===0){canEnter=false;msg="Ce produit est terminé : aucun nouveau comptage n’est nécessaire.";cls="ok"}
-    else if(s===2&&norm(o.u[0])===norm(user)){canEnter=false;msg="Le comptage 2 doit être fait par un autre utilisateur que celui du comptage 1.";cls="err"}
-    var ac=curCounts;
-    if(canEnter&&s>0&&ac&&ac!=="*"&&ac.indexOf(s)<0){canEnter=false;msg="Vous n’êtes pas autorisé à faire le comptage "+s+" dans ce dépôt (activation faite par l’administrateur).";cls="err"}
-    if(canEnter&&zone&&(s===1||s===2)){   // dans une zone : pas le comptage 1 ET le comptage 2 par le même utilisateur (comptage 3 libre)
-      var oj=s===1?1:0;
-      if(rows.some(function(r){return norm(r.u[oj])===norm(user)})){
-        canEnter=false;msg="Dans une même zone, un utilisateur ne peut pas faire à la fois le comptage 1 et le comptage 2 : vous avez déjà fait le comptage "+(oj+1)+" de la zone « "+zone+" ». Un autre utilisateur doit faire le comptage "+s+".";cls="err"}
-    }
-    if(canEnter&&s>0&&!openCounts[s-1]){canEnter=false;msg="Le comptage "+s+" est fermé par l’administrateur"+(zone?" pour la zone « "+zone+" »":" pour ce dépôt")+".";cls="err"}
-    // Produit déjà compté par cet utilisateur : proposer de remplacer ou d'ajouter à sa quantité
-    var k=-1;for(var j=0;j<3;j++){if(o.c[j]!==""&&norm(o.u[j])===norm(user)){k=j;break}}
-    if(k>=0&&!openCounts[k]){canEnter=false;msg="Le comptage "+(k+1)+" est fermé par l’administrateur : sa quantité ne peut plus être modifiée.";cls="err";k=-1}
-    // Seul le comptage en cours de l'utilisateur est visible : ses quantités déjà saisies, sous la forme q1+q2-q3…
-    if(k>=0){
-      var hs=(o.h&&o.h[k])||String(o.c[k]);
-      info.push(["Déjà saisi (comptage "+(k+1)+(zone?", zone « "+zone+" »":"")+")",/[+\-]/.test(hs.replace(/^-/,""))?hs+" = "+o.c[k]:String(o.c[k])]);
-      var dv=document.createElement("div"),sp2=document.createElement("span"),bo2=document.createElement("b");
-      sp2.textContent=info[info.length-1][0];bo2.textContent=info[info.length-1][1];dv.appendChild(sp2);dv.appendChild(bo2);$("info").appendChild(dv);
-    }
-    ownK=k;show("own",k>=0);
-    if(k>=0){canEnter=false;msg="";cls="";
-      $("own-msg").textContent="Vous avez déjà compté ce produit (comptage "+(k+1)+" : "+o.c[k]+"). Voulez-vous changer la quantité déjà saisie ou ajouter une quantité en plus ?"}
-    $("d-title").textContent=s===0?"Produit terminé":"Comptage "+s;
-    $("l-inv").textContent="Quantité comptée (comptage "+s+")";
-    show("entry",canEnter);
-    say("m-save",msg,cls);
-    show("detail",true);
-    if(canEnter)$("inv").focus();
-  }
-
-  // ---- Modification d'un comptage déjà saisi ----
-  function startAmend(mode){
-    var o=rows[current],old=o.c[ownK];
-    amend={k:ownK,mode:mode,old:old};
-    show("own",false);show("entry",true);say("m-save","");say("m-tot","");
-    $("l-inv").textContent=mode==="add"?"Quantité à ajouter (en plus de "+old+")":"Nouvelle quantité (remplace "+old+")";
-    $("inv").value="";$("inv").focus();
-  }
-  $("b-rep").addEventListener("click",function(){startAmend("replace")});
-  $("b-add").addEventListener("click",function(){startAmend("add")});
-  $("inv").addEventListener("input",function(){
-    if(!amend||amend.mode!=="add"){say("m-tot","");return}
-    var x=Number($("inv").value);
-    say("m-tot",$("inv").value.trim()===""||isNaN(x)?"":"Total : "+amend.old+" + "+x+" = "+Math.round((amend.old+x)*1e6)/1e6,"ok");
-  });
-  async function amendSave(v){
-    if(amend.mode==="add"&&Number(v)<=0){say("m-save","La quantité à ajouter doit être supérieure à 0.","err");return}
-    var i=current,a=amend;
-    busy=true;$("b-save").disabled=true;say("m-save","Enregistrement dans Google Sheets…","");
-    try{
-      var res=await call("amend",{depot:depot,zone:zone,row:rows[i].r,k:a.k,mode:a.mode,value:Number(v),old:a.old});
-      if(res.open)openCounts=res.open;
-      if(res.row){rows[i]=res.row;updateStat()}
-      if(!res.ok){var e=res.error||"Erreur du service.";if(res.row)pick(i);say("m-save",e,"err");return}
-      var n=rows[i],nom=txt(n.b[C.des]||n.b[C.code]),m="Comptage "+(a.k+1)+" modifié : "+res.old+" → "+res.value+" — "+nom;
-      if(a.k<2&&n.c[0]!==""&&n.c[1]!==""&&n.c[2]===""){var d=diff(n);m+=d===0?" — comptages identiques, produit terminé":" — écart de "+d+" : comptage 3 requis"}
-      show("detail",false);amend=null;
-      $("q").value="";$("tb").innerHTML="";show("listbox",false);current=-1;
-      say("m-search",m,"ok");$("q").focus();
-    }catch(err){say("m-save",netErr(err),"err")}
-    finally{busy=false;$("b-save").disabled=false}
-  }
-
-  async function save(){
-    if(current<0||busy)return;
-    var v=$("inv").value.trim();
-    if(v===""||isNaN(Number(v))||Number(v)<0){say("m-save","Entrez une quantité valide (nombre positif).","err");return}
-    if(amend)return amendSave(v);
-    var i=current,o=rows[i],s=stage(o);
-    busy=true;$("b-save").disabled=true;say("m-save","Enregistrement dans Google Sheets…","");
-    try{
-      var res=await call("save",{depot:depot,zone:zone,row:o.r,stage:s,value:Number(v)});
-      if(res.row){rows[i]=res.row;updateStat()}
-      if(res.open)openCounts=res.open;
-      if(!res.ok){say("m-save",res.error||"Erreur du service.","err");if(res.row)pick(i),say("m-save",res.error,"err");return}
-      var n=rows[i],nom=txt(n.b[C.des]||n.b[C.code]),m="Comptage "+s+" enregistré : "+nom;
-      if(s===2){var d=diff(n);m+=d===0?" — comptages identiques, produit terminé":" — écart de "+d+" : comptage 3 requis"}
-      show("detail",false);
-      $("q").value="";$("tb").innerHTML="";show("listbox",false);current=-1;
-      say("m-search",m,"ok");$("q").focus();
-    }catch(err){say("m-save",netErr(err),"err")}
-    finally{busy=false;$("b-save").disabled=false}
-  }
-  $("b-save").addEventListener("click",save);
-  $("inv").addEventListener("keydown",function(e){if(e.key==="Enter")save()});
-  $("b-cancel").addEventListener("click",function(){show("detail",false);current=-1;$("q").focus()});
-
-})();
-</script><details class="card" id="hb-env" hidden style="margin:16px auto;max-width:560px">
-<summary>Variables d’environnement et LibreChat</summary>
-<label for="hb-u">Nom d’utilisateur</label><input type="text" id="hb-u" autocomplete="username">
-<label for="hb-p">Mot de passe</label><input type="password" id="hb-p" autocomplete="current-password">
-<p><button type="button" id="hb-go">Télécharger mon fichier .env</button></p>
-<p id="hb-m" role="status"></p>
-<p><a id="hb-lc" target="_blank" rel="noopener" hidden>Ouvrir LibreChat</a></p>
-</details>
-<script>
-(function(){var $=function(i){return document.getElementById(i)};
-window.hbCfg.then(function(c){if(!c)return;$("hb-env").hidden=false;if(/^https?:/.test(c.librechatUrl)){$("hb-lc").href=c.librechatUrl;$("hb-lc").hidden=false}});
-$("hb-go").onclick=async function(){try{
-var r=await fetch("api/env",{method:"POST",body:JSON.stringify({user:$("hb-u").value.trim(),pass:$("hb-p").value})});
-if(!r.ok){$("hb-m").textContent=(await r.json()).error;return}
-var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([await r.text()]));a.download="inventaire.env";a.click();
-$("hb-p").value="";$("hb-m").textContent="Fichier téléchargé."}catch(e){$("hb-m").textContent="Serveur injoignable."}};
-})();
-</script>
-</body></html>
+</body>
+</html>
